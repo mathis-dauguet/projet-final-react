@@ -18,6 +18,9 @@ export function UserSidebar({ compact }: { compact: boolean }) {
     { href: "/favoris", path: "/favoris", icon: "★", label: "Mes favoris", count: favorites.length },
     ...(isAdmin ? [{ href: "/admin/users", path: "/admin/users", icon: "⚙", label: "Utilisateurs" } as Item] : []),
   ];
+  if (role === "admin") {
+    items.push({ href: "/admin/medias", path: "/admin/medias", icon: "⚙", label: "Gérer les médias" });
+  }
   if (role === "photographer") {
     items.push(
       { href: "/medias", path: "/medias", icon: "▦", label: "Mes médias" },
