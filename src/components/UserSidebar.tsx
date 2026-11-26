@@ -3,12 +3,14 @@ import { StyleSheet, Text, View } from "react-native";
 import { COLORS, RADIUS } from "@/constants/theme";
 import { useAuth } from "@/hooks/useAuth";
 import { useFavorites } from "@/hooks/useFavorites";
+import { useUserRole } from "@/hooks/useUserRole";
 
 type Item = { href: Href; path: string; icon: string; label: string; count?: number };
 
 export function UserSidebar({ compact }: { compact: boolean }) {
   const { user, isAdmin } = useAuth();
   const { favorites } = useFavorites();
+  const { role } = useUserRole();
   const pathname = usePathname();
 
   const items: Item[] = [
@@ -16,6 +18,9 @@ export function UserSidebar({ compact }: { compact: boolean }) {
     { href: "/favoris", path: "/favoris", icon: "★", label: "Mes favoris", count: favorites.length },
     ...(isAdmin ? [{ href: "/admin/users", path: "/admin/users", icon: "⚙", label: "Utilisateurs" } as Item] : []),
   ];
+  if (role === "photographer") {
+    items.push({ href: "/medias/new", path: "/medias/new", icon: "＋", label: "Publier un média" });
+  }
 
   return (
     <View style={[styles.sidebar, compact && styles.sidebarCompact]}>
