@@ -19,7 +19,10 @@ export function UserSidebar({ compact }: { compact: boolean }) {
     ...(isAdmin ? [{ href: "/admin/users", path: "/admin/users", icon: "⚙", label: "Utilisateurs" } as Item] : []),
   ];
   if (role === "photographer") {
-    items.push({ href: "/medias/new", path: "/medias/new", icon: "＋", label: "Publier un média" });
+    items.push(
+      { href: "/medias", path: "/medias", icon: "▦", label: "Mes médias" },
+      { href: "/medias/new", path: "/medias/new", icon: "＋", label: "Publier un média" },
+    );
   }
 
   return (
