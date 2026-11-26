@@ -25,6 +25,14 @@ service cloud.firestore {
         && profile().deleted_at == null;
     }
 
+    // Photographe = profil avec role "photographer" et non supprimé
+    function isPhotographer() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && profile().role == 'photographer'
+        && profile().deleted_at == null;
+    }
+
     function validRole(role) {
       return role in ['user', 'admin'];
     }
@@ -58,6 +66,47 @@ service cloud.firestore {
       match /favorites/{favoriteId} {
         allow read, write: if isSelf(uid);
       }
+    }
+
+    // ---------- Médias publiés par les photographes ----------
+
+    function validMedia(data) {
+      return data.name is string
+        && data.name.size() >= 3
+        && data.name.size() <= 100
+        && data.type in ['image', 'video', 'audio']
+        && data.path is string
+        && (data.thumbnail == null || data.thumbnail is string)
+        && (data.size == null || data.size is int);
+    }
+
+    match /medias/{mediaId} {
+      // Tout le monde voit les médias publiés ; l'auteur et les admins voient aussi les supprimés
+      allow read: if resource.data.deleted_at == null
+        || isAdmin()
+        || (signedIn() && resource.data.author_id == request.auth.uid);
+
+      // Seul un photographe publie, en son nom, un média non supprimé daté par le serveur
+      allow create: if isPhotographer()
+        && request.resource.data.keys().hasOnly(['name', 'type', 'size', 'path', 'thumbnail', 'author_id', 'created_at', 'updated_at', 'deleted_at'])
+        && request.resource.data.author_id == request.auth.uid
+        && validMedia(request.resource.data)
+        && request.resource.data.created_at == request.time
+        && request.resource.data.updated_at == request.time
+        && request.resource.data.deleted_at == null;
+
+      // L'auteur ou un admin modifie ou supprime (logiquement) ; seul un admin modifie ou restaure un média supprimé.
+      // id, author_id et created_at ne changent jamais.
+      allow update: if ((signedIn() && resource.data.author_id == request.auth.uid && resource.data.deleted_at == null) || isAdmin())
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'type', 'size', 'path', 'thumbnail', 'updated_at', 'deleted_at'])
+        && validMedia(request.resource.data)
+        && request.resource.data.updated_at == request.time
+        && (request.resource.data.deleted_at == resource.data.deleted_at
+          || request.resource.data.deleted_at == request.time
+          || (request.resource.data.deleted_at == null && isAdmin()));
+
+      // La suppression est toujours logique
+      allow delete: if false;
     }
   }
 }
