@@ -6,14 +6,16 @@ interface Props {
   value: Role;
   onChange: (role: Role) => void;
   disabled?: boolean;
+  // Rôles proposés : tous par défaut (administration), seulement user et photographer à l'inscription
+  roles?: readonly Role[];
 }
 
-export function RolePicker({ value, onChange, disabled }: Props) {
+export function RolePicker({ value, onChange, disabled, roles = ROLES }: Props) {
   return (
     <View style={styles.container}>
       <Text style={styles.label}>Rôle</Text>
       <View style={[styles.row, disabled && styles.disabled]}>
-        {ROLES.map((role) => {
+        {roles.map((role) => {
           const active = role === value;
           return (
             <Pressable

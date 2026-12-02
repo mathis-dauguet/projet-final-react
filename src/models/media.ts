@@ -4,6 +4,10 @@ export type MediaType = (typeof MEDIA_TYPES)[number];
 export const MEDIA_SOURCES = ["nasa", "user"] as const;
 export type MediaSource = (typeof MEDIA_SOURCES)[number];
 
+// Raison d'une suppression logique automatique : "role_change" = masqué quand l'auteur est passé Utilisateur.
+// Absente pour une suppression faite par l'auteur ou un admin.
+export type MediaDeletedReason = "role_change";
+
 export interface Media {
   id: string;
   source: MediaSource;
@@ -16,6 +20,8 @@ export interface Media {
   credit: string | null;
   created_at: Date;
   updated_at: Date;
+  deleted_at: Date | null;
+  deleted_reason?: MediaDeletedReason | null;
 }
 
 // Une section de SectionList : un titre + les médias du groupe

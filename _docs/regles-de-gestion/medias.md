@@ -33,6 +33,8 @@ Ces règles concernent les médias **publiés par les photographes** (`source: "
 | RG-MED-21 | Ils apparaissent à trois endroits : dans le **catalogue** (avec les médias NASA, filtrables par source), dans la page **« Mes médias »** du photographe connecté, et sur la **page profil** de chaque photographe. |
 | RG-MED-22 | Un média supprimé (`deleted_at` renseigné) n'apparaît nulle part. |
 | RG-MED-23 | Un média dont l'auteur a un compte supprimé n'apparaît nulle part (voir RG-MED-43). |
+| RG-MED-24 | Quand un photographe passe Utilisateur (lui-même ou par un admin), ses médias publiés sont **masqués** : suppression logique avec la raison `deleted_reason: "role_change"`. Il est prévenu avant, avec le nombre de médias concernés. |
+| RG-MED-25 | S'il redevient Photographe, seuls les médias masqués pour cette raison réapparaissent ; ceux supprimés par lui-même ou par un admin restent supprimés. |
 
 ## Modifier
 

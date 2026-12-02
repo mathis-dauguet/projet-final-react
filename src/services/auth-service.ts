@@ -6,6 +6,7 @@ import {
   signOut as firebaseSignOut,
   User,
 } from "firebase/auth";
+import type { SignUpRole } from "@/models/user";
 import { auth } from "@/services/firebase";
 import { ensureOwnProfile, getUser, updateOwnName } from "@/services/users-service";
 
@@ -21,10 +22,10 @@ export function subscribeToAuth(onChange: (account: AuthAccount | null) => void)
   return onAuthStateChanged(auth, (user) => onChange(user ? toAccount(user) : null));
 }
 
-// RG-USR-01/02 : le profil créé à l'inscription a le rôle `user`
-export async function signUp(email: string, password: string, name = "") {
+// RG-USR-01/02 : le profil créé à l'inscription a le rôle choisi, `user` ou `photographer`
+export async function signUp(email: string, password: string, name = "", role: SignUpRole = "user") {
   const { user } = await createUserWithEmailAndPassword(auth, email, password);
-  await ensureOwnProfile(user.uid, email);
+  await ensureOwnProfile(user.uid, email, role);
   if (name.trim()) await updateOwnName(user.uid, name);
 }
 
@@ -56,7 +57,8 @@ export function authErrorMessage(error: unknown): string {
     case DISABLED_ACCOUNT:
       return "Ce compte a été désactivé par un administrateur.";
     case "auth/weak-password":
-      return "Mot de passe trop court : 6 caractères au moins.";
+    case "auth/password-does-not-meet-requirements":
+      return "Mot de passe trop faible : 8 caractères minimum, dont une majuscule et un caractère spécial.";
     default:
       return "Une erreur est survenue. Réessayez.";
   }

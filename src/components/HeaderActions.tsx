@@ -7,7 +7,18 @@ import { useAuth } from "@/hooks/useAuth";
 export function HeaderActions() {
   const { user } = useAuth();
 
-  if (user) return <AccountMenu />;
+  if (user) {
+    return (
+      <View style={styles.row}>
+        {user.role === "photographer" && (
+          <Link href="/medias/new" style={[styles.button, styles.primary]}>
+            ＋ Publier
+          </Link>
+        )}
+        <AccountMenu />
+      </View>
+    );
+  }
 
   return (
     <View style={styles.row}>

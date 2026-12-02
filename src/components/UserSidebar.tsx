@@ -16,6 +16,15 @@ export function UserSidebar({ compact }: { compact: boolean }) {
     { href: "/favoris", path: "/favoris", icon: "★", label: "Mes favoris", count: favorites.length },
     ...(isAdmin ? [{ href: "/admin/users", path: "/admin/users", icon: "⚙", label: "Utilisateurs" } as Item] : []),
   ];
+  if (isAdmin) {
+    items.push({ href: "/admin/medias", path: "/admin/medias", icon: "▦", label: "Médias" });
+  }
+  if (user?.role === "photographer") {
+    items.push(
+      { href: "/medias", path: "/medias", icon: "▦", label: "Mes médias" },
+      { href: "/medias/new", path: "/medias/new", icon: "＋", label: "Publier un média" },
+    );
+  }
 
   return (
     <View style={[styles.sidebar, compact && styles.sidebarCompact]}>

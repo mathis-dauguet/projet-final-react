@@ -25,26 +25,37 @@ service cloud.firestore {
         && profile().deleted_at == null;
     }
 
+    // Photographe = profil avec role "photographer" et non supprimé
+    function isPhotographer() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && profile().role == 'photographer'
+        && profile().deleted_at == null;
+    }
+
     function validRole(role) {
-      return role in ['user', 'admin'];
+      return role in ['user', 'photographer', 'admin'];
     }
 
     match /users/{uid} {
       allow read: if isSelf(uid) || isAdmin();
 
-      // RG-USR-01/02 : on crée son propre profil avec le rôle `user` ; seul un admin choisit un autre rôle
+      // RG-USR-01/02 : on crée son propre profil avec le rôle `user` ou `photographer` ; seul un admin donne le rôle `admin`
       allow create: if (
           isSelf(uid)
-          && request.resource.data.role == 'user'
+          && request.resource.data.role in ['user', 'photographer']
           && request.resource.data.deleted_at == null
           && request.resource.data.email == request.auth.token.email
         ) || (isAdmin() && validRole(request.resource.data.role));
 
-      // L'utilisateur ne peut modifier que son nom ; l'admin peut changer nom, rôle et deleted_at
+      // L'utilisateur modifie son nom et peut passer de user à photographer (ou l'inverse), jamais vers ou depuis admin ;
+      // l'admin peut changer nom, rôle et deleted_at.
       // RG-USR-12 : un admin ne peut pas modifier son propre rôle ni se supprimer
       allow update: if (
           isSelf(uid)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'updated_at'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'role', 'updated_at'])
+          && (request.resource.data.role == resource.data.role
+            || (resource.data.role in ['user', 'photographer'] && request.resource.data.role in ['user', 'photographer']))
         ) || (
           isAdmin()
           && validRole(request.resource.data.role)
@@ -55,9 +66,70 @@ service cloud.firestore {
       // RG-USR-10 : suppression logique uniquement
       allow delete: if false;
 
+      // Favoris : seul le propriétaire y accède, et leur contenu est vérifié
       match /favorites/{favoriteId} {
-        allow read, write: if isSelf(uid);
+        allow read, delete: if isSelf(uid);
+        allow create, update: if isSelf(uid)
+          && request.resource.data.note is string
+          && request.resource.data.note.size() <= 500
+          && request.resource.data.createdAt is int
+          && request.resource.data.media is map;
       }
+    }
+
+    // ---------- Médias publiés par les photographes ----------
+
+    function validMedia(data) {
+      return data.name is string
+        && data.name.size() >= 3
+        && data.name.size() <= 100
+        && data.type in ['image', 'video', 'audio']
+        && data.path is string
+        && (data.thumbnail == null || data.thumbnail is string)
+        && (data.size == null || data.size is int);
+    }
+
+    function isAuthor() {
+      return signedIn() && resource.data.author_id == request.auth.uid;
+    }
+
+    match /medias/{mediaId} {
+      // Tout le monde voit les médias publiés ; l'auteur et les admins voient aussi les supprimés
+      allow read: if resource.data.deleted_at == null
+        || isAdmin()
+        || (signedIn() && resource.data.author_id == request.auth.uid);
+
+      // Seul un photographe publie, en son nom, un média non supprimé daté par le serveur
+      allow create: if isPhotographer()
+        && request.resource.data.keys().hasOnly(['name', 'type', 'size', 'path', 'thumbnail', 'author_id', 'created_at', 'updated_at', 'deleted_at'])
+        && request.resource.data.author_id == request.auth.uid
+        && validMedia(request.resource.data)
+        && request.resource.data.created_at == request.time
+        && request.resource.data.updated_at == request.time
+        && request.resource.data.deleted_at == null;
+
+      allow update: if
+        // L'auteur ou un admin modifie ou supprime (logiquement) ; seul un admin modifie ou restaure un média supprimé.
+        // id, author_id et created_at ne changent jamais. deleted_reason vaut "role_change" quand l'auteur passe Utilisateur.
+        (((isAuthor() && resource.data.deleted_at == null) || isAdmin())
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'type', 'size', 'path', 'thumbnail', 'updated_at', 'deleted_at', 'deleted_reason'])
+          && validMedia(request.resource.data)
+          && request.resource.data.updated_at == request.time
+          && request.resource.data.get('deleted_reason', null) in [null, 'role_change']
+          && (request.resource.data.deleted_at == resource.data.deleted_at
+            || request.resource.data.deleted_at == request.time
+            || (request.resource.data.deleted_at == null && isAdmin())))
+        // L'auteur redevenu photographe réaffiche les médias masqués lors de son passage en Utilisateur
+        || (isAuthor()
+          && isPhotographer()
+          && resource.data.get('deleted_reason', null) == 'role_change'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deleted_at', 'deleted_reason', 'updated_at'])
+          && request.resource.data.deleted_at == null
+          && request.resource.data.deleted_reason == null
+          && request.resource.data.updated_at == request.time);
+
+      // La suppression est toujours logique
+      allow delete: if false;
     }
   }
 }

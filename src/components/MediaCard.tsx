@@ -1,7 +1,9 @@
 import { Image } from "expo-image";
+import { Link } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 
 import { FavoriteButton } from "@/components/FavoriteButton";
+import { FavoriteNoteButton } from "@/components/FavoriteNoteButton";
 import { COLORS, RADIUS } from "@/constants/theme";
 import { useAuth } from "@/hooks/useAuth";
 import type { Media, MediaType } from "@/models/media";
@@ -38,11 +40,26 @@ export function MediaCard({ media, variant }: Props) {
           <Text style={[styles.title, !isList && styles.titleGrid]} numberOfLines={2}>
             {media.name}
           </Text>
-          {user && <FavoriteButton media={media} />}
+          {user && (
+            <View style={styles.actions}>
+              <FavoriteNoteButton media={media} />
+              <FavoriteButton media={media} />
+            </View>
+          )}
         </View>
-        <Text style={styles.credit} numberOfLines={1}>
-          {media.credit ?? TYPE_LABELS[media.type]}
-        </Text>
+        {media.source === "user" && media.author_id ? (
+          <Link
+            href={{ pathname: "/photographers/[id]", params: { id: media.author_id } }}
+            style={[styles.credit, styles.authorLink]}
+            numberOfLines={1}
+          >
+            Photographe de la communauté
+          </Link>
+        ) : (
+          <Text style={styles.credit} numberOfLines={1}>
+            {media.credit ?? TYPE_LABELS[media.type]}
+          </Text>
+        )}
         <Text style={styles.date}>
           {DATE_FORMAT.format(media.created_at)} · {TYPE_LABELS[media.type]}
         </Text>
@@ -86,6 +103,11 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     gap: 4,
   },
+  actions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
   titleRow: {
     flexDirection: "row",
     alignItems: "flex-start",
@@ -104,6 +126,9 @@ const styles = StyleSheet.create({
   credit: {
     color: COLORS.muted,
     fontSize: 13,
+  },
+  authorLink: {
+    color: COLORS.primary,
   },
   date: {
     color: COLORS.muted,
