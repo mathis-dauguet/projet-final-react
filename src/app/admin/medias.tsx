@@ -69,7 +69,11 @@ export default function AdminMediasScreen() {
             <MediaCard media={item} variant="list" />
             <View style={styles.footer}>
               <Text style={item.deleted_at ? styles.statusDeleted : styles.status}>
-                {item.deleted_at ? `Supprimé le ${DATE_FORMAT.format(item.deleted_at)}` : "Publié"}
+                {!item.deleted_at
+                  ? "Publié"
+                  : item.deleted_reason === "role_change"
+                    ? `Masqué le ${DATE_FORMAT.format(item.deleted_at)} (auteur passé Utilisateur)`
+                    : `Supprimé le ${DATE_FORMAT.format(item.deleted_at)}`}
               </Text>
               <View style={styles.actions}>
                 {item.deleted_at ? (

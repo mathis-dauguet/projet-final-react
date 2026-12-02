@@ -90,6 +90,15 @@ export async function updateOwnName(uid: string, name: string) {
   await updateDoc(userRef(uid), { name: name.trim(), updated_at: Date.now() });
 }
 
+// Depuis « Mon compte » : nom, et passage user ↔ photographer (jamais admin, vérifié aussi par les règles)
+export async function updateOwnProfile(uid: string, changes: { name: string; role?: SignUpRole }) {
+  await updateDoc(userRef(uid), {
+    name: changes.name.trim(),
+    ...(changes.role && { role: changes.role }),
+    updated_at: Date.now(),
+  });
+}
+
 // ---------- Administration (CRUD) ----------
 
 export function subscribeToUsers(onChange: (users: User[]) => void, onError: (error: Error) => void) {

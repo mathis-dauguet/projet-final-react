@@ -3,10 +3,13 @@ import { StyleSheet, Text, View } from "react-native";
 import { Dialog } from "@/components/admin/Dialog";
 import { RolePicker } from "@/components/admin/RolePicker";
 import { Button } from "@/components/ui/Button";
+import { PasswordField } from "@/components/ui/PasswordField";
 import { TextField } from "@/components/ui/TextField";
+import { isPasswordValid, PASSWORD_RULES } from "@/constants/password-rules";
 import { COLORS } from "@/constants/theme";
 import type { Role, User } from "@/models/user";
 import { authErrorMessage } from "@/services/auth-service";
+import { hideMediasOfAuthor, restoreMediasOfAuthor } from "@/services/community-medias";
 import { createUser, updateUser } from "@/services/users-service";
 
 interface Props {
@@ -31,11 +34,23 @@ export function UserFormDialog({ user, roleLocked, onClose }: Props) {
       setError("Le nom est obligatoire.");
       return;
     }
+    if (!editing && !isPasswordValid(password)) {
+      setError("Le mot de passe ne respecte pas les règles indiquées.");
+      return;
+    }
     setError("");
     setSaving(true);
     try {
-      if (editing) await updateUser(user.id, { name, role });
-      else await createUser({ email, password, name, role });
+      if (editing) {
+        // Même règle que dans « Mon compte » : médias masqués en quittant le rôle Photographe, réaffichés au retour
+        const leavingPhotographer = user.role === "photographer" && role !== "photographer";
+        const becomingPhotographer = user.role !== "photographer" && role === "photographer";
+        if (leavingPhotographer) await hideMediasOfAuthor(user.id);
+        await updateUser(user.id, { name, role });
+        if (becomingPhotographer) await restoreMediasOfAuthor(user.id);
+      } else {
+        await createUser({ email, password, name, role });
+      }
       onClose();
     } catch (e) {
       setError(authErrorMessage(e));
@@ -59,16 +74,19 @@ export function UserFormDialog({ user, roleLocked, onClose }: Props) {
       {editing ? (
         <Text style={styles.hint}>L&apos;e-mail et le mot de passe sont gérés par l&apos;utilisateur.</Text>
       ) : (
-        <TextField
+        <PasswordField
           label="Mot de passe provisoire"
           value={password}
           onChangeText={setPassword}
-          placeholder="6 caractères minimum"
-          secureTextEntry
+          placeholder="••••••••"
+          rules={PASSWORD_RULES}
         />
       )}
       <RolePicker value={role} onChange={setRole} disabled={roleLocked} />
       {roleLocked && <Text style={styles.hint}>Vous ne pouvez pas modifier ce rôle (il faut au moins un admin).</Text>}
+      {user?.role === "photographer" && role !== "photographer" && (
+        <Text style={styles.hint}>Ses médias publiés seront masqués, et réapparaîtront s&apos;il redevient Photographe.</Text>
+      )}
       {error !== "" && <Text style={styles.error}>{error}</Text>}
       <View style={styles.actions}>
         <Button label="Annuler" variant="ghost" onPress={onClose} />

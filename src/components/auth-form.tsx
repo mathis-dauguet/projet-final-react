@@ -2,7 +2,9 @@ import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { RolePicker } from "@/components/admin/RolePicker";
 import { Button } from "@/components/ui/Button";
+import { PasswordField } from "@/components/ui/PasswordField";
 import { TextField } from "@/components/ui/TextField";
+import { isPasswordValid, PASSWORD_RULES } from "@/constants/password-rules";
 import { COLORS } from "@/constants/theme";
 import { SIGN_UP_ROLES, type SignUpRole } from "@/models/user";
 import { authErrorMessage } from "@/services/auth-service";
@@ -12,9 +14,17 @@ type AuthFormProps = {
   onSubmit: (email: string, password: string, name: string, role: SignUpRole) => Promise<void>;
   withName?: boolean;
   withRole?: boolean;
+  // Inscription : affiche et vérifie les règles du mot de passe (pas à la connexion, pour les anciens comptes)
+  withPasswordRules?: boolean;
 };
 
-export function AuthForm({ submitLabel, onSubmit, withName = false, withRole = false }: AuthFormProps) {
+export function AuthForm({
+  submitLabel,
+  onSubmit,
+  withName = false,
+  withRole = false,
+  withPasswordRules = false,
+}: AuthFormProps) {
   const [name, setName] = useState("");
   const [role, setRole] = useState<SignUpRole>("user");
   const [email, setEmail] = useState("");
@@ -24,6 +34,10 @@ export function AuthForm({ submitLabel, onSubmit, withName = false, withRole = f
 
   const submit = async () => {
     setError("");
+    if (withPasswordRules && !isPasswordValid(password)) {
+      setError("Le mot de passe ne respecte pas les règles indiquées.");
+      return;
+    }
     setSending(true);
     try {
       await onSubmit(email.trim(), password, name.trim(), role);
@@ -48,13 +62,13 @@ export function AuthForm({ submitLabel, onSubmit, withName = false, withRole = f
         autoCapitalize="none"
         autoComplete="email"
       />
-      <TextField
+      <PasswordField
         label="Mot de passe"
         value={password}
         onChangeText={setPassword}
         placeholder="••••••••"
-        secureTextEntry
         onSubmitEditing={submit}
+        rules={withPasswordRules ? PASSWORD_RULES : undefined}
       />
       {withRole && (
         <RolePicker value={role} onChange={(value) => setRole(value as SignUpRole)} roles={SIGN_UP_ROLES} />

@@ -4,7 +4,7 @@ import * as ImagePicker from "expo-image-picker";
 import * as VideoThumbnails from "expo-video-thumbnails";
 import { Platform } from "react-native";
 
-import { AUDIO_MIME_TYPES, MEDIA_FORMATS, MEDIA_MAX_SIZE } from "@/constants/media-rules";
+import { ACCEPTED_MIME_TYPES, MEDIA_FORMATS, MEDIA_MAX_SIZE } from "@/constants/media-rules";
 import type { Media, MediaType } from "@/models/media";
 import { createMedia, newMediaId, normalizeMediaName, updateMedia } from "@/services/community-medias";
 import { auth } from "@/services/firebase";
@@ -56,8 +56,23 @@ function fileNameFromUri(uri: string): string {
   return decodeURIComponent(uri.split("/").pop() ?? "media");
 }
 
-// À appeler depuis un appui sur un bouton : sur le web, le navigateur bloque sinon l'ouverture
-export async function pickImageOrVideo(): Promise<PickedFile | null> {
+// Les sélecteurs sont à appeler depuis un appui sur un bouton : sur le web, le navigateur bloque sinon l'ouverture.
+
+// Un seul sélecteur pour tous les formats acceptés : le type (image, vidéo, son) est détecté automatiquement
+export async function pickFile(): Promise<PickedFile | null> {
+  const result = await DocumentPicker.getDocumentAsync({
+    type: ACCEPTED_MIME_TYPES,
+    copyToCacheDirectory: true,
+    base64: false,
+  });
+  const asset = result.assets?.[0];
+  if (result.canceled || !asset) return null;
+
+  return toPickedFile(asset.uri, asset.name, asset.mimeType, asset.size ?? null, asset.file);
+}
+
+// Galerie photos et vidéos du téléphone (le sélecteur de fichiers ne l'affiche pas directement)
+export async function pickFromGallery(): Promise<PickedFile | null> {
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ["images", "videos"],
     quality: 1,
@@ -73,18 +88,6 @@ export async function pickImageOrVideo(): Promise<PickedFile | null> {
     asset.fileSize ?? asset.file?.size ?? null,
     asset.file,
   );
-}
-
-export async function pickAudio(): Promise<PickedFile | null> {
-  const result = await DocumentPicker.getDocumentAsync({
-    type: AUDIO_MIME_TYPES,
-    copyToCacheDirectory: true,
-    base64: false,
-  });
-  const asset = result.assets?.[0];
-  if (result.canceled || !asset) return null;
-
-  return toPickedFile(asset.uri, asset.name, asset.mimeType, asset.size ?? null, asset.file);
 }
 
 // Image réduite pour une image, image extraite pour une vidéo (pas sur le web), rien pour un son.
@@ -141,6 +144,14 @@ async function uploadFile(mediaId: string, file: PickedFile, thumbnail: PickedFi
   const body = await response.json().catch(() => null);
   if (!response.ok) {
     throw new Error(body?.error ?? `Erreur pendant l'envoi (${response.status}).`);
+  }
+  // Réponse sans JSON : l'adresse ne pointe pas vers le serveur d'envoi (ex. EXPO_PUBLIC_API_URL absente, requête reçue par Metro)
+  if (!body?.path) {
+    throw new Error(
+      __DEV__
+        ? "Le serveur d'envoi ne répond pas : vérifiez EXPO_PUBLIC_API_URL dans .env.local et que npm run api est lancé."
+        : "Le serveur d'envoi ne répond pas. Réessayez plus tard.",
+    );
   }
   return body as UploadResult;
 }

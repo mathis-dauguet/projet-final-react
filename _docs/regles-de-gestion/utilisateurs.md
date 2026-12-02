@@ -23,6 +23,8 @@ Propriétaire : **Allan** (partie C)
 | RG-USR-08 | L'e-mail et le mot de passe d'un compte existant ne sont pas modifiables par l'admin (gérés par Firebase Auth côté utilisateur). |
 | RG-USR-10 | La suppression d'un compte est logique (`deleted_at`) : le compte ne peut plus se connecter et peut être restauré. |
 | RG-USR-12 | Un admin ne peut ni modifier son propre rôle, ni supprimer son propre compte. Le dernier admin actif ne peut pas être rétrogradé ni supprimé. |
+| RG-USR-13 | Dans « Mon compte », l'utilisateur modifie son nom (2 à 50 caractères) et peut passer de `user` à `photographer`, ou l'inverse. Il ne peut jamais devenir ni cesser d'être `admin`. |
+| RG-USR-14 | Le mot de passe d'un nouveau compte (inscription ou création par un admin) contient au moins 8 caractères, une majuscule et un caractère spécial. La règle est vérifiée dans l'app et imposée par la politique de mots de passe de Firebase Auth. |
 
 Les règles Firestore correspondantes sont dans [`firestore.rules`](../../firestore.rules).
 

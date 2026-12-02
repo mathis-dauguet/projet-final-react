@@ -2,6 +2,7 @@ import {
   collection,
   doc,
   type DocumentData,
+  getCountFromServer,
   getDoc,
   getDocs,
   limit,
@@ -15,6 +16,7 @@ import {
   Timestamp,
   updateDoc,
   where,
+  writeBatch,
 } from "firebase/firestore";
 
 import { MEDIA_NAME_MAX, MEDIA_NAME_MIN } from "@/constants/media-rules";
@@ -25,6 +27,8 @@ import { db } from "@/services/firebase";
 // Les fichiers sont sur le serveur : Firestore ne garde que leurs URLs (path, thumbnail).
 
 const PAGE_SIZE = 24;
+// Limite d'écritures d'un lot Firestore
+const BATCH_SIZE = 500;
 
 const mediasCollection = collection(db, "medias");
 
@@ -66,6 +70,7 @@ function toMedia(id: string, data: DocumentData): Media {
     created_at: toDate(data.created_at),
     updated_at: toDate(data.updated_at),
     deleted_at: data.deleted_at ? toDate(data.deleted_at) : null,
+    deleted_reason: data.deleted_reason ?? null,
   };
 }
 
@@ -138,6 +143,46 @@ export async function deleteMedia(id: string): Promise<void> {
 export async function restoreMedia(id: string): Promise<void> {
   await updateDoc(doc(mediasCollection, id), {
     deleted_at: null,
+    deleted_reason: null,
+    updated_at: serverTimestamp(),
+  });
+}
+
+// ---------- Changement de rôle de l'auteur ----------
+
+// Nombre de médias publiés (non supprimés) d'un auteur, pour prévenir avant de les masquer
+export async function countPublishedMedias(authorId: string): Promise<number> {
+  const snapshot = await getCountFromServer(
+    query(mediasCollection, where("author_id", "==", authorId), where("deleted_at", "==", null)),
+  );
+  return snapshot.data().count;
+}
+
+async function updateAll(constraints: QueryConstraint[], changes: Record<string, unknown>): Promise<number> {
+  const snapshot = await getDocs(query(mediasCollection, ...constraints));
+  for (let i = 0; i < snapshot.docs.length; i += BATCH_SIZE) {
+    const batch = writeBatch(db);
+    snapshot.docs.slice(i, i + BATCH_SIZE).forEach((d) => batch.update(d.ref, changes));
+    await batch.commit();
+  }
+  return snapshot.docs.length;
+}
+
+// L'auteur passe Utilisateur : ses médias publiés sont masqués (suppression logique avec raison "role_change")
+export function hideMediasOfAuthor(authorId: string): Promise<number> {
+  return updateAll([where("author_id", "==", authorId), where("deleted_at", "==", null)], {
+    deleted_at: serverTimestamp(),
+    deleted_reason: "role_change",
+    updated_at: serverTimestamp(),
+  });
+}
+
+// L'auteur redevient Photographe : seuls les médias masqués par le changement de rôle réapparaissent,
+// pas ceux qu'il ou un admin a supprimés
+export function restoreMediasOfAuthor(authorId: string): Promise<number> {
+  return updateAll([where("author_id", "==", authorId), where("deleted_reason", "==", "role_change")], {
+    deleted_at: null,
+    deleted_reason: null,
     updated_at: serverTimestamp(),
   });
 }
