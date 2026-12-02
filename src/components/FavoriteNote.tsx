@@ -2,11 +2,12 @@ import { useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 
 import { Button } from "@/components/ui/Button";
-import { COLORS, RADIUS } from "@/constants/theme";
+import { COLORS, FONTS, RADIUS } from "@/constants/theme";
 import { useFavorites } from "@/hooks/useFavorites";
 import type { Media } from "@/models/media";
 
-export function FavoriteNote({ media }: { media: Media }) {
+// onSaved : appelé après un enregistrement réussi (ex. pour fermer la modale)
+export function FavoriteNote({ media, onSaved }: { media: Media; onSaved?: () => void }) {
   const { isFavorite, noteOf, updateNote } = useFavorites();
   const [draft, setDraft] = useState<string | null>(null);
   const note = draft ?? noteOf(media);
@@ -23,6 +24,7 @@ export function FavoriteNote({ media }: { media: Media }) {
       await updateNote(media, note.trim());
       setDraft(null);
       setMessage("Note enregistrée");
+      onSaved?.();
     } catch (e) {
       setMessage(e instanceof Error && e.message ? `Échec : ${e.message}` : "Échec de l'enregistrement");
     } finally {
@@ -55,7 +57,7 @@ export function FavoriteNote({ media }: { media: Media }) {
 
 const styles = StyleSheet.create({
   box: { gap: 8 },
-  label: { color: COLORS.muted, fontSize: 12 },
+  label: { color: COLORS.muted, fontSize: 12, fontFamily: FONTS.regular },
   input: {
     minHeight: 72,
     backgroundColor: COLORS.surfaceAlt,
@@ -66,7 +68,8 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: COLORS.text,
     textAlignVertical: "top",
+    fontFamily: FONTS.regular,
   },
   footer: { flexDirection: "row", alignItems: "center", gap: 12 },
-  hint: { fontSize: 13, color: COLORS.muted },
+  hint: { fontSize: 13, color: COLORS.muted, fontFamily: FONTS.regular },
 });

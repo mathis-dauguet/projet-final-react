@@ -7,7 +7,7 @@ import { MediaFilePreview } from "@/components/MediaFilePreview";
 import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/TextField";
 import { MEDIA_NAME_MAX } from "@/constants/media-rules";
-import { COLORS, RADIUS } from "@/constants/theme";
+import { COLORS, FONTS, RADIUS } from "@/constants/theme";
 import { useAuth } from "@/hooks/useAuth";
 import { pickFile, pickFromGallery, publishMedia, type PickedFile } from "@/services/media-upload";
 
@@ -95,6 +95,7 @@ export default function NewMediaScreen() {
 
         <Button
           label="Publier"
+          variant="accent"
           onPress={publish}
           loading={publishing}
           disabled={!file || name.trim().length === 0}
@@ -120,9 +121,9 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.lg,
   },
   hero: { gap: 6 },
-  title: { color: COLORS.text, fontSize: 26, fontWeight: "800" },
-  subtitle: { color: COLORS.muted, fontSize: 14 },
+  title: { color: COLORS.text, fontSize: 26, fontFamily: FONTS.title },
+  subtitle: { color: COLORS.muted, fontSize: 14, fontFamily: FONTS.regular },
   pickers: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
-  error: { color: COLORS.danger },
+  error: { color: COLORS.danger, fontFamily: FONTS.regular },
   publish: { alignSelf: "flex-start", paddingHorizontal: 24 },
 });

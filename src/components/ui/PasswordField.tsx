@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
-import { COLORS, RADIUS } from "@/constants/theme";
+import { Icon } from "@/components/ui/Icon";
+import { COLORS, FONTS, RADIUS } from "@/constants/theme";
 
 interface Props extends Omit<TextInputProps, "secureTextEntry"> {
   label: string;
@@ -30,7 +31,7 @@ export function PasswordField({ label, rules, value = "", style, ...inputProps }
           accessibilityRole="button"
           accessibilityLabel={visible ? "Masquer le mot de passe" : "Afficher le mot de passe"}
         >
-          <Text style={styles.toggleIcon}>{visible ? "🙈" : "👁"}</Text>
+          <Icon name={visible ? "eyeOff" : "eye"} size={20} color={COLORS.muted} />
         </Pressable>
       </View>
       {rules && (
@@ -51,7 +52,7 @@ export function PasswordField({ label, rules, value = "", style, ...inputProps }
 
 const styles = StyleSheet.create({
   container: { gap: 6 },
-  label: { color: COLORS.muted, fontSize: 12 },
+  label: { color: COLORS.muted, fontSize: 12, fontFamily: FONTS.regular },
   field: {
     flexDirection: "row",
     alignItems: "center",
@@ -66,10 +67,10 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     fontSize: 14,
     color: COLORS.text,
+    fontFamily: FONTS.regular,
   },
   toggle: { paddingHorizontal: 12, paddingVertical: 8 },
-  toggleIcon: { fontSize: 16 },
   rules: { gap: 2 },
-  rule: { color: COLORS.muted, fontSize: 12 },
+  rule: { color: COLORS.muted, fontSize: 12, fontFamily: FONTS.regular },
   ruleOk: { color: COLORS.text },
 });

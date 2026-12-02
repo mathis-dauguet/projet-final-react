@@ -3,7 +3,7 @@ import { ActivityIndicator, SectionList, StyleSheet, Text, View } from "react-na
 
 import { FavoriteNote } from "@/components/FavoriteNote";
 import { MediaCard, TYPE_LABELS } from "@/components/MediaCard";
-import { COLORS, CONTENT_MAX_WIDTH, RADIUS } from "@/constants/theme";
+import { COLORS, CONTENT_MAX_WIDTH, FONTS, RADIUS } from "@/constants/theme";
 import { useFavorites } from "@/hooks/useFavorites";
 import { mediaKey } from "@/models/favorite";
 import { groupMediasByType } from "@/models/media";
@@ -87,21 +87,22 @@ const styles = StyleSheet.create({
   title: {
     color: COLORS.text,
     fontSize: 32,
-    fontWeight: "800",
+    fontFamily: FONTS.title,
   },
   subtitle: {
     color: COLORS.muted,
     fontSize: 15,
+    fontFamily: FONTS.regular,
   },
   header: {
     color: COLORS.text,
     fontSize: 20,
-    fontWeight: "600",
     marginTop: 16,
+    fontFamily: FONTS.titleSemibold,
   },
   count: {
     color: COLORS.muted,
-    fontWeight: "400",
+    fontFamily: FONTS.regular,
   },
   empty: {
     textAlign: "center",
@@ -113,5 +114,6 @@ const styles = StyleSheet.create({
     borderStyle: "dashed",
     borderColor: COLORS.border,
     borderRadius: RADIUS.lg,
+    fontFamily: FONTS.regular,
   },
 });

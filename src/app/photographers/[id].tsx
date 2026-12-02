@@ -8,7 +8,7 @@ import { HeaderActions } from "@/components/HeaderActions";
 import { Logo } from "@/components/Logo";
 import { MediaCard } from "@/components/MediaCard";
 import { Button } from "@/components/ui/Button";
-import { COLORS, CONTENT_MAX_WIDTH, RADIUS } from "@/constants/theme";
+import { COLORS, CONTENT_MAX_WIDTH, FONTS, RADIUS } from "@/constants/theme";
 import { useAuthorMedias } from "@/hooks/useAuthorMedias";
 import { useColumns } from "@/hooks/useColumns";
 import { db } from "@/services/firebase";
@@ -107,9 +107,9 @@ const styles = StyleSheet.create({
   row: { gap: 24 },
   cell: { flex: 1 },
   hero: { gap: 6 },
-  label: { color: COLORS.accent, fontSize: 12, fontWeight: "700", textTransform: "uppercase", letterSpacing: 1 },
-  title: { color: COLORS.text, fontSize: 32, fontWeight: "800" },
-  subtitle: { color: COLORS.muted, fontSize: 15 },
+  label: { color: COLORS.accent, fontSize: 12, textTransform: "uppercase", letterSpacing: 1, fontFamily: FONTS.bold },
+  title: { color: COLORS.text, fontSize: 32, fontFamily: FONTS.title },
+  subtitle: { color: COLORS.muted, fontSize: 15, fontFamily: FONTS.regular },
   error: { color: COLORS.danger },
   empty: {
     textAlign: "center",
@@ -120,6 +120,7 @@ const styles = StyleSheet.create({
     borderStyle: "dashed",
     borderColor: COLORS.border,
     borderRadius: RADIUS.lg,
+    fontFamily: FONTS.regular,
   },
   more: { alignSelf: "center", marginTop: 8 },
 });

@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { COLORS, RADIUS } from "@/constants/theme";
+import { COLORS, FONTS, RADIUS } from "@/constants/theme";
 
 interface Props {
   page: number;
@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
   },
   label: {
     color: COLORS.muted,
-    fontWeight: "600",
+    fontFamily: FONTS.semibold,
   },
   labelActive: {
     color: COLORS.text,
@@ -95,5 +95,6 @@ const styles = StyleSheet.create({
   dots: {
     color: COLORS.muted,
     paddingHorizontal: 4,
+    fontFamily: FONTS.regular,
   },
 });

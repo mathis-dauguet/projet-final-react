@@ -6,7 +6,7 @@ import { ActivityIndicator, FlatList, StyleSheet, Text, View } from "react-nativ
 import { MediaCard } from "@/components/MediaCard";
 import { Button } from "@/components/ui/Button";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
-import { COLORS, CONTENT_MAX_WIDTH, RADIUS } from "@/constants/theme";
+import { COLORS, CONTENT_MAX_WIDTH, FONTS, RADIUS } from "@/constants/theme";
 import { useCommunityMedias } from "@/hooks/useCommunityMedias";
 import { useAuth } from "@/hooks/useAuth";
 import type { Media } from "@/models/media";
@@ -139,8 +139,8 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   hero: { gap: 6, marginBottom: 8 },
-  title: { color: COLORS.text, fontSize: 32, fontWeight: "800" },
-  subtitle: { color: COLORS.muted, fontSize: 15 },
+  title: { color: COLORS.text, fontSize: 32, fontFamily: FONTS.title },
+  subtitle: { color: COLORS.muted, fontSize: 15, fontFamily: FONTS.regular },
   item: {
     gap: 12,
     padding: 12,
@@ -157,8 +157,8 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: 8,
   },
-  status: { color: COLORS.muted, fontSize: 13 },
-  statusDeleted: { color: COLORS.danger, fontSize: 13, fontWeight: "600" },
+  status: { color: COLORS.muted, fontSize: 13, fontFamily: FONTS.regular },
+  statusDeleted: { color: COLORS.danger, fontSize: 13, fontFamily: FONTS.semibold },
   actions: { flexDirection: "row", gap: 8 },
   error: { color: COLORS.danger },
   empty: {
@@ -171,6 +171,7 @@ const styles = StyleSheet.create({
     borderStyle: "dashed",
     borderColor: COLORS.border,
     borderRadius: RADIUS.lg,
+    fontFamily: FONTS.regular,
   },
   more: { alignSelf: "center", marginTop: 8 },
 });

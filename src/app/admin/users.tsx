@@ -6,7 +6,7 @@ import { Dialog } from "@/components/admin/Dialog";
 import { UserFormDialog } from "@/components/admin/UserFormDialog";
 import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/TextField";
-import { COLORS, CONTENT_MAX_WIDTH, RADIUS } from "@/constants/theme";
+import { COLORS, CONTENT_MAX_WIDTH, FONTS, RADIUS } from "@/constants/theme";
 import { useAuth } from "@/hooks/useAuth";
 import { useUsers } from "@/hooks/useUsers";
 import { ROLE_LABELS, type User } from "@/models/user";
@@ -176,11 +176,11 @@ const styles = StyleSheet.create({
   hero: { gap: 16, marginBottom: 8 },
   heroRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12 },
   heroText: { gap: 4 },
-  title: { color: COLORS.text, fontSize: 26, fontWeight: "800" },
-  subtitle: { color: COLORS.muted, fontSize: 14 },
+  title: { color: COLORS.text, fontSize: 26, fontFamily: FONTS.title },
+  subtitle: { color: COLORS.muted, fontSize: 14, fontFamily: FONTS.regular },
   loader: { marginTop: 32 },
-  empty: { color: COLORS.muted, textAlign: "center", marginTop: 32 },
-  error: { color: COLORS.danger },
+  empty: { color: COLORS.muted, textAlign: "center", marginTop: 32, fontFamily: FONTS.regular },
+  error: { color: COLORS.danger, fontFamily: FONTS.regular },
   row: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -194,24 +194,24 @@ const styles = StyleSheet.create({
   },
   rowDeleted: { opacity: 0.6 },
   rowInfo: { flex: 1, minWidth: 200, gap: 4 },
-  name: { color: COLORS.text, fontSize: 16, fontWeight: "700" },
-  me: { color: COLORS.muted, fontWeight: "400" },
-  email: { color: COLORS.muted, fontSize: 13 },
+  name: { color: COLORS.text, fontSize: 16, fontFamily: FONTS.bold },
+  me: { color: COLORS.muted, fontFamily: FONTS.regular },
+  email: { color: COLORS.muted, fontSize: 13, fontFamily: FONTS.regular },
   badges: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 4 },
   badge: {
     color: COLORS.text,
     fontSize: 11,
-    fontWeight: "700",
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 10,
     overflow: "hidden",
     backgroundColor: COLORS.surfaceAlt,
+    fontFamily: FONTS.bold,
   },
   badgeAdmin: { backgroundColor: COLORS.primary },
   badgeDeleted: { backgroundColor: COLORS.danger },
-  date: { color: COLORS.muted, fontSize: 11 },
+  date: { color: COLORS.muted, fontSize: 11, fontFamily: FONTS.regular },
   rowActions: { flexDirection: "row", gap: 8 },
-  confirmText: { color: COLORS.muted, fontSize: 14, lineHeight: 20 },
+  confirmText: { color: COLORS.muted, fontSize: 14, lineHeight: 20, fontFamily: FONTS.regular },
   actions: { flexDirection: "row", justifyContent: "flex-end", gap: 8 },
 });

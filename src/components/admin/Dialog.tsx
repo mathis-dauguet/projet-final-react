@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text } from "react-native";
-import { COLORS, RADIUS } from "@/constants/theme";
+import { COLORS, FONTS, RADIUS } from "@/constants/theme";
 
 interface Props {
   visible: boolean;
@@ -41,5 +41,5 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.lg,
   },
   content: { padding: 24, gap: 16 },
-  title: { color: COLORS.text, fontSize: 20, fontWeight: "800" },
+  title: { color: COLORS.text, fontSize: 20, fontFamily: FONTS.title },
 });

@@ -1,6 +1,12 @@
 export const MEDIA_TYPES = ["image", "video", "audio"] as const;
 export type MediaType = (typeof MEDIA_TYPES)[number];
 
+export const TYPE_LABELS: Record<MediaType, string> = {
+  image: "Image",
+  video: "Vidéo",
+  audio: "Audio",
+};
+
 export const MEDIA_SOURCES = ["nasa", "user"] as const;
 export type MediaSource = (typeof MEDIA_SOURCES)[number];
 

@@ -6,7 +6,7 @@ import { ActivityIndicator, FlatList, StyleSheet, Text, View } from "react-nativ
 import { MediaCard } from "@/components/MediaCard";
 import { Button } from "@/components/ui/Button";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
-import { COLORS, CONTENT_MAX_WIDTH, RADIUS } from "@/constants/theme";
+import { COLORS, CONTENT_MAX_WIDTH, FONTS, RADIUS } from "@/constants/theme";
 import { useAuth } from "@/hooks/useAuth";
 import { useMyMedias } from "@/hooks/useMyMedias";
 import type { Media } from "@/models/media";
@@ -71,7 +71,7 @@ export default function MyMediasScreen() {
                   onPress={() => router.push({ pathname: "/photographers/[id]", params: { id: user.uid } })}
                 />
               )}
-              <Button label="Publier un média" onPress={() => router.push("/medias/new")} />
+              <Button label="Publier un média" variant="accent" onPress={() => router.push("/medias/new")} />
             </View>
           </View>
         }
@@ -140,8 +140,8 @@ const styles = StyleSheet.create({
   },
   heroText: { gap: 6, flexShrink: 1 },
   heroActions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  title: { color: COLORS.text, fontSize: 32, fontWeight: "800" },
-  subtitle: { color: COLORS.muted, fontSize: 15 },
+  title: { color: COLORS.text, fontSize: 32, fontFamily: FONTS.title },
+  subtitle: { color: COLORS.muted, fontSize: 15, fontFamily: FONTS.regular },
   item: {
     gap: 12,
     padding: 12,
@@ -162,6 +162,7 @@ const styles = StyleSheet.create({
     borderStyle: "dashed",
     borderColor: COLORS.border,
     borderRadius: RADIUS.lg,
+    fontFamily: FONTS.regular,
   },
   more: { alignSelf: "center", marginTop: 8 },
 });

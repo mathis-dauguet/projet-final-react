@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { PasswordField } from "@/components/ui/PasswordField";
 import { TextField } from "@/components/ui/TextField";
 import { isPasswordValid, PASSWORD_RULES } from "@/constants/password-rules";
-import { COLORS } from "@/constants/theme";
+import { COLORS, FONTS } from "@/constants/theme";
 import { SIGN_UP_ROLES, type SignUpRole } from "@/models/user";
 import { authErrorMessage } from "@/services/auth-service";
 
@@ -81,6 +81,6 @@ export function AuthForm({
 
 const styles = StyleSheet.create({
   form: { gap: 16 },
-  error: { color: COLORS.danger },
+  error: { color: COLORS.danger, fontFamily: FONTS.regular },
   button: { paddingVertical: 12, marginTop: 4 },
 });
