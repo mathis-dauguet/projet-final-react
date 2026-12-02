@@ -95,7 +95,7 @@ export default function EditMediaScreen() {
         <View style={[styles.card, styles.blockedCard]}>
           <Text style={styles.title}>Modifier un média</Text>
           <Text style={styles.subtitle}>{blocked}</Text>
-          <Button label="Retour" variant="secondary" onPress={goBack} style={styles.action} />
+          <Button label="Retour" variant="ghost" onPress={goBack} style={styles.action} />
         </View>
       </View>
     );
