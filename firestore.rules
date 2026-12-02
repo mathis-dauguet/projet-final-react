@@ -89,6 +89,10 @@ service cloud.firestore {
         && (data.size == null || data.size is int);
     }
 
+    function isAuthor() {
+      return signedIn() && resource.data.author_id == request.auth.uid;
+    }
+
     match /medias/{mediaId} {
       // Tout le monde voit les médias publiés ; l'auteur et les admins voient aussi les supprimés
       allow read: if resource.data.deleted_at == null
@@ -104,15 +108,25 @@ service cloud.firestore {
         && request.resource.data.updated_at == request.time
         && request.resource.data.deleted_at == null;
 
-      // L'auteur ou un admin modifie ou supprime (logiquement) ; seul un admin modifie ou restaure un média supprimé.
-      // id, author_id et created_at ne changent jamais.
-      allow update: if ((signedIn() && resource.data.author_id == request.auth.uid && resource.data.deleted_at == null) || isAdmin())
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'type', 'size', 'path', 'thumbnail', 'updated_at', 'deleted_at'])
-        && validMedia(request.resource.data)
-        && request.resource.data.updated_at == request.time
-        && (request.resource.data.deleted_at == resource.data.deleted_at
-          || request.resource.data.deleted_at == request.time
-          || (request.resource.data.deleted_at == null && isAdmin()));
+      allow update: if
+        // L'auteur ou un admin modifie ou supprime (logiquement) ; seul un admin modifie ou restaure un média supprimé.
+        // id, author_id et created_at ne changent jamais. deleted_reason vaut "role_change" quand l'auteur passe Utilisateur.
+        (((isAuthor() && resource.data.deleted_at == null) || isAdmin())
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'type', 'size', 'path', 'thumbnail', 'updated_at', 'deleted_at', 'deleted_reason'])
+          && validMedia(request.resource.data)
+          && request.resource.data.updated_at == request.time
+          && request.resource.data.get('deleted_reason', null) in [null, 'role_change']
+          && (request.resource.data.deleted_at == resource.data.deleted_at
+            || request.resource.data.deleted_at == request.time
+            || (request.resource.data.deleted_at == null && isAdmin())))
+        // L'auteur redevenu photographe réaffiche les médias masqués lors de son passage en Utilisateur
+        || (isAuthor()
+          && isPhotographer()
+          && resource.data.get('deleted_reason', null) == 'role_change'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deleted_at', 'deleted_reason', 'updated_at'])
+          && request.resource.data.deleted_at == null
+          && request.resource.data.deleted_reason == null
+          && request.resource.data.updated_at == request.time);
 
       // La suppression est toujours logique
       allow delete: if false;
