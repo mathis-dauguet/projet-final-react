@@ -48,11 +48,14 @@ service cloud.firestore {
           && request.resource.data.email == request.auth.token.email
         ) || (isAdmin() && validRole(request.resource.data.role));
 
-      // L'utilisateur ne peut modifier que son nom ; l'admin peut changer nom, rôle et deleted_at
+      // L'utilisateur modifie son nom et peut passer de user à photographer (ou l'inverse), jamais vers ou depuis admin ;
+      // l'admin peut changer nom, rôle et deleted_at.
       // RG-USR-12 : un admin ne peut pas modifier son propre rôle ni se supprimer
       allow update: if (
           isSelf(uid)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'updated_at'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'role', 'updated_at'])
+          && (request.resource.data.role == resource.data.role
+            || (resource.data.role in ['user', 'photographer'] && request.resource.data.role in ['user', 'photographer']))
         ) || (
           isAdmin()
           && validRole(request.resource.data.role)

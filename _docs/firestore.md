@@ -31,7 +31,7 @@ L'app cache les boutons qu'un rôle ne peut pas utiliser, mais ce sont **ces rè
 
 | Collection | Lecture | Écriture |
 |---|---|---|
-| `users/{uid}` | Le propriétaire, ou un admin | Création de son profil en `user` ou `photographer` ; le propriétaire modifie son nom ; l'admin modifie nom, rôle et suppression |
+| `users/{uid}` | Le propriétaire, ou un admin | Création de son profil en `user` ou `photographer` ; le propriétaire modifie son nom et passe de `user` à `photographer` (ou l'inverse) ; l'admin modifie nom, rôle et suppression |
 | `users/{uid}/favorites` | Le propriétaire | Le propriétaire, contenu vérifié (note ≤ 500 caractères) |
 | `medias/{id}` | Tout le monde (médias non supprimés) ; l'auteur et les admins voient aussi les supprimés | Création par un photographe ; modification et suppression logique par l'auteur ou un admin ; restauration par un admin |
 
