@@ -93,3 +93,33 @@ export async function searchMedias(
     total_pages: Math.min(Math.ceil(totalHits / page_size), Math.floor(MAX_RESULTS / page_size)),
   };
 }
+
+// Fichiers proposés par l'API /asset, du plus adapté à l'affichage au moins adapté
+// (le fichier original peut être un .tif illisible ou une vidéo très lourde)
+const PLAYABLE_SUFFIXES: Record<MediaType, string[]> = {
+  image: ["~large.jpg", "~medium.jpg", "~orig.jpg", "~orig.png", "~small.jpg"],
+  video: ["~mobile.mp4", "~medium.mp4", "~large.mp4", "~orig.mp4", "~small.mp4"],
+  audio: ["~128k.mp3", "~orig.mp3", "~128k.m4a", "~64k.m4a"],
+};
+
+interface NasaAssetResponse {
+  collection: { items: { href: string }[] };
+}
+
+// URL d'un fichier que le navigateur ou le téléphone sait afficher ou lire, pour la visionneuse
+export async function getPlayableUrl(nasaId: string, type: MediaType, signal?: AbortSignal): Promise<string> {
+  const response = await fetch(`${API_URL}/asset/${encodeURIComponent(nasaId)}`, { signal });
+  if (!response.ok) {
+    throw new Error(`NASA API error: ${response.status}`);
+  }
+
+  const json: NasaAssetResponse = await response.json();
+  const hrefs = json.collection.items.map((item) => item.href);
+  const href = PLAYABLE_SUFFIXES[type]
+    .map((suffix) => hrefs.find((candidate) => candidate.toLowerCase().endsWith(suffix)))
+    .find(Boolean);
+  if (!href) {
+    throw new Error("Aucun fichier lisible pour ce média.");
+  }
+  return encodeURI(href.replace(/^http:/, "https:"));
+}

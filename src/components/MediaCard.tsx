@@ -1,18 +1,18 @@
 import { Image } from "expo-image";
 import { Link } from "expo-router";
-import { StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { FavoriteNoteButton } from "@/components/FavoriteNoteButton";
+import { MediaViewer } from "@/components/MediaViewer";
+import { Icon } from "@/components/ui/Icon";
 import { COLORS, RADIUS } from "@/constants/theme";
 import { useAuth } from "@/hooks/useAuth";
-import type { Media, MediaType } from "@/models/media";
+import { TYPE_LABELS, type Media } from "@/models/media";
 
-export const TYPE_LABELS: Record<MediaType, string> = {
-  image: "Image",
-  video: "Vidéo",
-  audio: "Audio",
-};
+// Réexporté ici pour les écrans qui l'importaient depuis MediaCard
+export { TYPE_LABELS };
 
 const DATE_FORMAT = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric" });
 
@@ -25,16 +25,28 @@ export function MediaCard({ media, variant }: Props) {
   const { user } = useAuth();
   const isList = variant === "list";
   const thumbnailStyle = isList ? styles.thumbnailList : styles.thumbnailGrid;
+  const [viewerOpen, setViewerOpen] = useState(false);
 
   return (
     <View style={[styles.card, isList && styles.cardList]}>
-      {media.thumbnail ? (
-        <Image source={media.thumbnail} style={thumbnailStyle} contentFit="cover" transition={200} />
-      ) : (
-        <View style={[thumbnailStyle, styles.placeholder]}>
-          <Text style={styles.placeholderText}>{TYPE_LABELS[media.type]}</Text>
+      {/* Un appui sur la vignette ouvre la visionneuse (image agrandie, lecture vidéo ou audio) */}
+      <Pressable
+        onPress={() => setViewerOpen(true)}
+        accessibilityRole="button"
+        accessibilityLabel={media.type === "image" ? "Agrandir l'image" : "Lire le média"}
+      >
+        {media.thumbnail ? (
+          <Image source={media.thumbnail} style={thumbnailStyle} contentFit="cover" transition={200} />
+        ) : (
+          <View style={[thumbnailStyle, styles.placeholder]}>
+            <Text style={styles.placeholderText}>{TYPE_LABELS[media.type]}</Text>
+          </View>
+        )}
+        <View style={[styles.viewBadge, isList && styles.viewBadgeList]}>
+          <Icon name={media.type === "image" ? "expand" : "play"} size={isList ? 16 : 20} color={COLORS.text} />
         </View>
-      )}
+      </Pressable>
+      {viewerOpen && <MediaViewer media={media} onClose={() => setViewerOpen(false)} />}
       <View style={styles.body}>
         <View style={styles.titleRow}>
           <Text style={[styles.title, !isList && styles.titleGrid]} numberOfLines={2}>
@@ -87,6 +99,24 @@ const styles = StyleSheet.create({
   thumbnailList: {
     width: 96,
     height: 96,
+  },
+  viewBadge: {
+    position: "absolute",
+    right: 8,
+    bottom: 8,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(0, 0, 0, 0.6)",
+  },
+  viewBadgeList: {
+    right: 4,
+    bottom: 4,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
   },
   placeholder: {
     backgroundColor: COLORS.placeholder,

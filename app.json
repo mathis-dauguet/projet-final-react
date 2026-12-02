@@ -28,6 +28,13 @@
           "cameraPermission": false,
           "microphonePermission": false
         }
+      ],
+      "expo-video",
+      [
+        "expo-audio",
+        {
+          "recordAudioAndroid": false
+        }
       ]
     ],
     "experiments": {
