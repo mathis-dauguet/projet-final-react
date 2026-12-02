@@ -3,7 +3,9 @@ import { StyleSheet, Text, View } from "react-native";
 import { Dialog } from "@/components/admin/Dialog";
 import { RolePicker } from "@/components/admin/RolePicker";
 import { Button } from "@/components/ui/Button";
+import { PasswordField } from "@/components/ui/PasswordField";
 import { TextField } from "@/components/ui/TextField";
+import { isPasswordValid, PASSWORD_RULES } from "@/constants/password-rules";
 import { COLORS } from "@/constants/theme";
 import type { Role, User } from "@/models/user";
 import { authErrorMessage } from "@/services/auth-service";
@@ -29,6 +31,10 @@ export function UserFormDialog({ user, roleLocked, onClose }: Props) {
   const submit = async () => {
     if (!name.trim()) {
       setError("Le nom est obligatoire.");
+      return;
+    }
+    if (!editing && !isPasswordValid(password)) {
+      setError("Le mot de passe ne respecte pas les règles indiquées.");
       return;
     }
     setError("");
@@ -59,12 +65,12 @@ export function UserFormDialog({ user, roleLocked, onClose }: Props) {
       {editing ? (
         <Text style={styles.hint}>L&apos;e-mail et le mot de passe sont gérés par l&apos;utilisateur.</Text>
       ) : (
-        <TextField
+        <PasswordField
           label="Mot de passe provisoire"
           value={password}
           onChangeText={setPassword}
-          placeholder="6 caractères minimum"
-          secureTextEntry
+          placeholder="••••••••"
+          rules={PASSWORD_RULES}
         />
       )}
       <RolePicker value={role} onChange={setRole} disabled={roleLocked} />

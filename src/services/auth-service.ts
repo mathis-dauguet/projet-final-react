@@ -57,7 +57,8 @@ export function authErrorMessage(error: unknown): string {
     case DISABLED_ACCOUNT:
       return "Ce compte a été désactivé par un administrateur.";
     case "auth/weak-password":
-      return "Mot de passe trop court : 6 caractères au moins.";
+    case "auth/password-does-not-meet-requirements":
+      return "Mot de passe trop faible : 8 caractères minimum, dont une majuscule et un caractère spécial.";
     default:
       return "Une erreur est survenue. Réessayez.";
   }
