@@ -22,4 +22,4 @@ export const MEDIA_MAX_SIZE: Record<MediaType, number> = {
   video: 100 * MB,
 };
 
-export const AUDIO_MIME_TYPES = Object.keys(MEDIA_FORMATS).filter((mime) => MEDIA_FORMATS[mime].type === "audio");
+export const ACCEPTED_MIME_TYPES = Object.keys(MEDIA_FORMATS);

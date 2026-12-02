@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import Head from "expo-router/head";
 import { useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { MediaFilePreview } from "@/components/MediaFilePreview";
 import { Button } from "@/components/ui/Button";
@@ -9,7 +9,7 @@ import { TextField } from "@/components/ui/TextField";
 import { MEDIA_NAME_MAX } from "@/constants/media-rules";
 import { COLORS, RADIUS } from "@/constants/theme";
 import { useAuth } from "@/hooks/useAuth";
-import { pickAudio, pickImageOrVideo, publishMedia, type PickedFile } from "@/services/media-upload";
+import { pickFile, pickFromGallery, publishMedia, type PickedFile } from "@/services/media-upload";
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : "Une erreur est survenue. Réessayez.";
@@ -76,8 +76,10 @@ export default function NewMediaScreen() {
         />
 
         <View style={styles.pickers}>
-          <Button label="Choisir une image ou une vidéo" variant="secondary" onPress={() => choose(pickImageOrVideo)} />
-          <Button label="Choisir un son" variant="secondary" onPress={() => choose(pickAudio)} />
+          <Button label="Choisir un fichier" variant="secondary" onPress={() => choose(pickFile)} />
+          {Platform.OS !== "web" && (
+            <Button label="Depuis la galerie" variant="secondary" onPress={() => choose(pickFromGallery)} />
+          )}
         </View>
 
         {file && (
