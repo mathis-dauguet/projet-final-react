@@ -3,6 +3,7 @@ import { Link } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 
 import { FavoriteButton } from "@/components/FavoriteButton";
+import { FavoriteNoteButton } from "@/components/FavoriteNoteButton";
 import { COLORS, RADIUS } from "@/constants/theme";
 import { useAuth } from "@/hooks/useAuth";
 import type { Media, MediaType } from "@/models/media";
@@ -39,7 +40,12 @@ export function MediaCard({ media, variant }: Props) {
           <Text style={[styles.title, !isList && styles.titleGrid]} numberOfLines={2}>
             {media.name}
           </Text>
-          {user && <FavoriteButton media={media} />}
+          {user && (
+            <View style={styles.actions}>
+              <FavoriteNoteButton media={media} />
+              <FavoriteButton media={media} />
+            </View>
+          )}
         </View>
         {media.source === "user" && media.author_id ? (
           <Link
@@ -96,6 +102,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     gap: 4,
+  },
+  actions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
   },
   titleRow: {
     flexDirection: "row",
