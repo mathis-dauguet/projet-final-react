@@ -63,8 +63,14 @@ service cloud.firestore {
       // RG-USR-10 : suppression logique uniquement
       allow delete: if false;
 
+      // Favoris : seul le propriétaire y accède, et leur contenu est vérifié
       match /favorites/{favoriteId} {
-        allow read, write: if isSelf(uid);
+        allow read, delete: if isSelf(uid);
+        allow create, update: if isSelf(uid)
+          && request.resource.data.note is string
+          && request.resource.data.note.size() <= 500
+          && request.resource.data.createdAt is int
+          && request.resource.data.media is map;
       }
     }
 
