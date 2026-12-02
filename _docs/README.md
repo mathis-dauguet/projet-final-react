@@ -4,6 +4,7 @@
 |---|---|---|
 | [architecture.md](architecture.md) | Organisation du code, sources de données, flux d'un écran | Adrien |
 | [roles-et-permissions.md](roles-et-permissions.md) | Qui peut faire quoi, rôle par rôle | Toute l'équipe |
+| [firestore.md](firestore.md) | Où sont les rôles, règles de sécurité, index, publication | Toute l'équipe |
 | [regles-de-gestion/medias.md](regles-de-gestion/medias.md) | Règles du CRUD Médias | Adrien |
 | [regles-de-gestion/utilisateurs.md](regles-de-gestion/utilisateurs.md) | Règles du CRUD Utilisateurs | Allan |
 
