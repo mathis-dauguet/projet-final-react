@@ -2,10 +2,11 @@ import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
 import { Image } from "expo-image";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Icon } from "@/components/ui/Icon";
-import { COLORS, RADIUS } from "@/constants/theme";
+import { COLORS, FONTS, RADIUS } from "@/constants/theme";
 import { TYPE_LABELS, type Media } from "@/models/media";
 import { getPlayableUrl } from "@/services/nasa";
 
@@ -14,8 +15,15 @@ interface Props {
   onClose: () => void;
 }
 
-// Visionneuse plein écran : image agrandie, lecteur vidéo ou lecteur audio
+const PANEL_MAX_WIDTH = 1100;
+// Hauteur réservée à l'en-tête de la fenêtre et aux marges autour
+const PANEL_CHROME = 120;
+
+// Visionneuse : fenêtre centrée sur fond sombre, avec l'image agrandie, le lecteur vidéo ou le lecteur audio
 export function MediaViewer({ media, onClose }: Props) {
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const [closeHovered, setCloseHovered] = useState(false);
   const [nasaSource, setNasaSource] = useState<{ id: string; url: string | null; error: string | null } | null>(null);
 
   // Médias NASA : on cherche une version lisible du fichier (l'original peut être un .tif ou une liste de fichiers)
@@ -39,25 +47,49 @@ export function MediaViewer({ media, onClose }: Props) {
         ? nasaSource
         : null;
 
-  return (
-    <Modal visible animationType="fade" onRequestClose={onClose} supportedOrientations={["portrait", "landscape"]}>
-      <View style={styles.screen}>
-        <View style={styles.header}>
-          <View style={styles.headerText}>
-            <Text style={styles.title} numberOfLines={2}>
-              {media.name}
-            </Text>
-            <Text style={styles.meta} numberOfLines={1}>
-              {TYPE_LABELS[media.type]}
-              {media.credit ? ` · ${media.credit}` : ""}
-            </Text>
-          </View>
-          <Pressable onPress={onClose} style={styles.close} accessibilityRole="button" accessibilityLabel="Fermer">
-            <Icon name="close" size={26} color={COLORS.text} />
-          </Pressable>
-        </View>
+  // Zone d'affichage en 16/9, limitée par la hauteur de l'écran
+  const panelWidth = Math.min(width - 32, PANEL_MAX_WIDTH);
+  const stageHeight = Math.max(
+    200,
+    Math.min((panelWidth * 9) / 16, height - insets.top - insets.bottom - PANEL_CHROME),
+  );
 
-        <View style={styles.body}>
+  return (
+    <Modal
+      visible
+      transparent
+      animationType="fade"
+      onRequestClose={onClose}
+      supportedOrientations={["portrait", "landscape"]}
+    >
+      <View style={[styles.overlay, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }]}>
+        {/* Un clic à côté de la fenêtre la ferme */}
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Fermer" />
+
+        <View style={[styles.panel, { width: panelWidth }]}>
+          <View style={styles.header}>
+            <View style={styles.headerText}>
+              <Text style={styles.title} numberOfLines={1}>
+                {media.name}
+              </Text>
+              <Text style={styles.meta} numberOfLines={1}>
+                {TYPE_LABELS[media.type]}
+                {media.credit ? ` · ${media.credit}` : ""}
+              </Text>
+            </View>
+            <Pressable
+              onPress={onClose}
+              onHoverIn={() => setCloseHovered(true)}
+              onHoverOut={() => setCloseHovered(false)}
+              style={[styles.close, closeHovered && styles.closeHovered]}
+              accessibilityRole="button"
+              accessibilityLabel="Fermer"
+            >
+              <Icon name="close" size={20} color={COLORS.text} />
+            </Pressable>
+          </View>
+
+          <View style={[styles.stage, media.type === "audio" ? styles.stageAudio : { height: stageHeight }]}>
           {!source ? (
             <ActivityIndicator size="large" color={COLORS.primary} />
           ) : source.error || !source.url ? (
@@ -69,6 +101,7 @@ export function MediaViewer({ media, onClose }: Props) {
           ) : (
             <AudioPlayer url={source.url} cover={media.thumbnail} />
           )}
+          </View>
         </View>
       </View>
     </Modal>
@@ -132,25 +165,45 @@ function AudioPlayer({ url, cover }: { url: string; cover: string | null }) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#000" },
+  overlay: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 16,
+    backgroundColor: "rgba(5, 6, 12, 0.88)",
+  },
+  panel: {
+    overflow: "hidden",
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.lg,
+  },
   header: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
     paddingHorizontal: 16,
-    paddingTop: 48,
-    paddingBottom: 12,
-    backgroundColor: COLORS.surface,
+    paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border,
   },
   headerText: { flex: 1, gap: 2 },
-  title: { color: COLORS.text, fontSize: 17, fontWeight: "700" },
-  meta: { color: COLORS.muted, fontSize: 13 },
-  close: { padding: 6, borderRadius: RADIUS.sm },
-  body: { flex: 1, alignItems: "center", justifyContent: "center" },
+  title: { color: COLORS.text, fontSize: 18, fontFamily: FONTS.titleSemibold },
+  meta: { color: COLORS.muted, fontSize: 13, fontFamily: FONTS.regular },
+  close: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: COLORS.surfaceAlt,
+  },
+  closeHovered: { backgroundColor: COLORS.border },
+  stage: { width: "100%", alignItems: "center", justifyContent: "center", backgroundColor: COLORS.background },
+  stageAudio: { paddingVertical: 8 },
   fill: { width: "100%", height: "100%" },
-  error: { color: COLORS.danger, padding: 24, textAlign: "center" },
+  error: { color: COLORS.danger, padding: 24, textAlign: "center", fontFamily: FONTS.regular },
   audio: { alignItems: "center", gap: 20, padding: 24 },
   cover: { width: 260, height: 260, borderRadius: RADIUS.lg },
   coverPlaceholder: { backgroundColor: COLORS.placeholder, alignItems: "center", justifyContent: "center" },
@@ -162,5 +215,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: COLORS.accent,
   },
-  time: { color: COLORS.muted, fontSize: 14, fontVariant: ["tabular-nums"] },
+  time: { color: COLORS.muted, fontSize: 14, fontVariant: ["tabular-nums"], fontFamily: FONTS.regular },
 });
