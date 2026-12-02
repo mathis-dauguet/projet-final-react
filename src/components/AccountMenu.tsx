@@ -4,6 +4,7 @@ import { Dimensions, Modal, Pressable, StyleSheet, Text, View } from "react-nati
 import { COLORS, RADIUS } from "@/constants/theme";
 import { useAuth } from "@/hooks/useAuth";
 import { useFavorites } from "@/hooks/useFavorites";
+import { ROLE_LABELS } from "@/models/user";
 import { signOut } from "@/services/auth-service";
 
 interface Anchor {
@@ -11,8 +12,13 @@ interface Anchor {
   right: number;
 }
 
+// Initiale affichée dans l'avatar : celle du nom, sinon de l'e-mail
+function initial(name: string, email: string): string {
+  return (name.trim() || email).charAt(0).toUpperCase() || "?";
+}
+
 export function AccountMenu() {
-  const { isAdmin } = useAuth();
+  const { user, isAdmin } = useAuth();
   const { favorites } = useFavorites();
   const buttonRef = useRef<ComponentRef<typeof Pressable>>(null);
   const [anchor, setAnchor] = useState<Anchor | null>(null);
@@ -32,8 +38,16 @@ export function AccountMenu() {
 
   return (
     <>
-      <Pressable ref={buttonRef} onPress={open} style={styles.button}>
-        <Text style={styles.buttonLabel}>Compte</Text>
+      <Pressable
+        ref={buttonRef}
+        onPress={open}
+        style={styles.button}
+        accessibilityRole="button"
+        accessibilityLabel="Menu du compte"
+      >
+        <View style={styles.avatar}>
+          <Text style={styles.avatarLabel}>{initial(user?.name ?? "", user?.email ?? "")}</Text>
+        </View>
         <Text style={styles.caret}>{anchor ? "▴" : "▾"}</Text>
       </Pressable>
 
@@ -41,6 +55,13 @@ export function AccountMenu() {
         <Pressable style={StyleSheet.absoluteFill} onPress={close} />
         {anchor && (
           <View style={[styles.menu, anchor]}>
+            <View style={styles.identity}>
+              <Text style={styles.identityName} numberOfLines={1}>
+                {user?.name || user?.email}
+              </Text>
+              <Text style={styles.identityRole}>{user ? ROLE_LABELS[user.role] : ""}</Text>
+            </View>
+            <View style={styles.divider} />
             <MenuItem onPress={() => go("/favoris")}>
               <Text style={styles.star}>★ </Text>
               <Text style={styles.itemLabel}>Mes favoris</Text>
@@ -49,10 +70,20 @@ export function AccountMenu() {
             <MenuItem onPress={() => go("/account")}>
               <Text style={styles.itemLabel}>Mon compte</Text>
             </MenuItem>
-            {isAdmin && (
-              <MenuItem onPress={() => go("/admin/users")}>
-                <Text style={styles.itemLabel}>Gérer les utilisateurs</Text>
+            {user?.role === "photographer" && (
+              <MenuItem onPress={() => go("/medias")}>
+                <Text style={styles.itemLabel}>Mes médias</Text>
               </MenuItem>
+            )}
+            {isAdmin && (
+              <>
+                <MenuItem onPress={() => go("/admin/users")}>
+                  <Text style={styles.itemLabel}>Gérer les utilisateurs</Text>
+                </MenuItem>
+                <MenuItem onPress={() => go("/admin/medias")}>
+                  <Text style={styles.itemLabel}>Gérer les médias</Text>
+                </MenuItem>
+              </>
             )}
             <View style={styles.divider} />
             <MenuItem
@@ -83,13 +114,21 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    backgroundColor: COLORS.primary,
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    borderRadius: RADIUS.sm,
+    padding: 2,
   },
-  buttonLabel: { color: COLORS.text, fontWeight: "600" },
-  caret: { color: COLORS.text, fontSize: 11 },
+  avatar: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: COLORS.primary,
+  },
+  avatarLabel: { color: COLORS.text, fontWeight: "700", fontSize: 15 },
+  caret: { color: COLORS.muted, fontSize: 11 },
+  identity: { paddingVertical: 8, paddingHorizontal: 14, gap: 2 },
+  identityName: { color: COLORS.text, fontWeight: "700", fontSize: 14 },
+  identityRole: { color: COLORS.muted, fontSize: 12 },
   menu: {
     position: "absolute",
     minWidth: 200,
