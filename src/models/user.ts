@@ -1,9 +1,14 @@
-// Rôles disponibles pour l'instant. `photographer` sera ajouté plus tard (voir _docs/roles-et-permissions.md).
-export const ROLES = ["user", "admin"] as const;
+// Rôles disponibles (voir _docs/roles-et-permissions.md)
+export const ROLES = ["user", "photographer", "admin"] as const;
 export type Role = (typeof ROLES)[number];
+
+// Rôles qu'on peut choisir soi-même à l'inscription ; admin n'est donné que par un admin
+export const SIGN_UP_ROLES = ["user", "photographer"] as const;
+export type SignUpRole = (typeof SIGN_UP_ROLES)[number];
 
 export const ROLE_LABELS: Record<Role, string> = {
   user: "Utilisateur",
+  photographer: "Photographe",
   admin: "Administrateur",
 };
 

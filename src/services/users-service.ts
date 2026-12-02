@@ -19,7 +19,7 @@ import {
   updateDoc,
 } from "firebase/firestore";
 
-import { isRole, type Role, type User } from "@/models/user";
+import { isRole, type Role, type SignUpRole, type User } from "@/models/user";
 import { db, firebaseConfig } from "@/services/firebase";
 
 const usersCol = collection(db, "users");
@@ -77,11 +77,12 @@ export function subscribeToUser(uid: string, onChange: (user: User | null) => vo
 }
 
 // Crée le profil s'il n'existe pas encore (inscription, ou compte créé avant l'ajout des rôles).
-// RG-USR-02 : un profil créé par l'utilisateur lui-même a toujours le rôle `user`.
-export async function ensureOwnProfile(uid: string, email: string) {
+// RG-USR-01/02 : un profil créé par l'utilisateur lui-même a le rôle choisi à l'inscription (`user` ou `photographer`),
+// et `user` pour un compte existant sans profil.
+export async function ensureOwnProfile(uid: string, email: string, role: SignUpRole = "user") {
   await runTransaction(db, async (tx) => {
     const snapshot = await tx.get(userRef(uid));
-    if (!snapshot.exists()) tx.set(userRef(uid), newProfile(email, "", "user"));
+    if (!snapshot.exists()) tx.set(userRef(uid), newProfile(email, "", role));
   });
 }
 

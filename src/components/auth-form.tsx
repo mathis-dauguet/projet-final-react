@@ -1,18 +1,22 @@
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import { RolePicker } from "@/components/admin/RolePicker";
 import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/TextField";
 import { COLORS } from "@/constants/theme";
+import { SIGN_UP_ROLES, type SignUpRole } from "@/models/user";
 import { authErrorMessage } from "@/services/auth-service";
 
 type AuthFormProps = {
   submitLabel: string;
-  onSubmit: (email: string, password: string, name: string) => Promise<void>;
+  onSubmit: (email: string, password: string, name: string, role: SignUpRole) => Promise<void>;
   withName?: boolean;
+  withRole?: boolean;
 };
 
-export function AuthForm({ submitLabel, onSubmit, withName = false }: AuthFormProps) {
+export function AuthForm({ submitLabel, onSubmit, withName = false, withRole = false }: AuthFormProps) {
   const [name, setName] = useState("");
+  const [role, setRole] = useState<SignUpRole>("user");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -22,7 +26,7 @@ export function AuthForm({ submitLabel, onSubmit, withName = false }: AuthFormPr
     setError("");
     setSending(true);
     try {
-      await onSubmit(email.trim(), password, name.trim());
+      await onSubmit(email.trim(), password, name.trim(), role);
     } catch (e) {
       setError(authErrorMessage(e));
     } finally {
@@ -52,6 +56,9 @@ export function AuthForm({ submitLabel, onSubmit, withName = false }: AuthFormPr
         secureTextEntry
         onSubmitEditing={submit}
       />
+      {withRole && (
+        <RolePicker value={role} onChange={(value) => setRole(value as SignUpRole)} roles={SIGN_UP_ROLES} />
+      )}
       {error !== "" && <Text style={styles.error}>{error}</Text>}
       <Button label={submitLabel} onPress={submit} loading={sending} style={styles.button} />
     </View>

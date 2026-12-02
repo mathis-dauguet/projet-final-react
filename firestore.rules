@@ -34,16 +34,16 @@ service cloud.firestore {
     }
 
     function validRole(role) {
-      return role in ['user', 'admin'];
+      return role in ['user', 'photographer', 'admin'];
     }
 
     match /users/{uid} {
       allow read: if isSelf(uid) || isAdmin();
 
-      // RG-USR-01/02 : on crée son propre profil avec le rôle `user` ; seul un admin choisit un autre rôle
+      // RG-USR-01/02 : on crée son propre profil avec le rôle `user` ou `photographer` ; seul un admin donne le rôle `admin`
       allow create: if (
           isSelf(uid)
-          && request.resource.data.role == 'user'
+          && request.resource.data.role in ['user', 'photographer']
           && request.resource.data.deleted_at == null
           && request.resource.data.email == request.auth.token.email
         ) || (isAdmin() && validRole(request.resource.data.role));
