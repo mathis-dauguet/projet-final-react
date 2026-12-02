@@ -73,9 +73,11 @@ async function authenticate(req: Request, res: Response, next: NextFunction) {
     const user = await getFirestore(firebase).doc(`users/${uid}`).get();
     res.locals.uid = uid;
     res.locals.role = user.get('role');
+    res.locals.disabled = Boolean(user.get('deleted_at'));
   } catch {
     return res.status(401).json({ error: 'Session expirée, reconnectez-vous.' });
   }
+  if (res.locals.disabled) return res.status(403).json({ error: 'Ce compte a été désactivé.' });
   next();
 }
 
