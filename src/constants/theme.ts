@@ -19,3 +19,13 @@ export const RADIUS = {
 };
 
 export const CONTENT_MAX_WIDTH = 1312;
+
+// Polices de l'app, chargées au démarrage (_layout.tsx) : Space Grotesk pour les titres, Inter pour le texte.
+// Une police personnalisée a un fichier par graisse : on choisit la graisse par le nom, pas avec fontWeight.
+export const FONTS = {
+  regular: "Inter_400Regular",
+  semibold: "Inter_600SemiBold",
+  bold: "Inter_700Bold",
+  titleSemibold: "SpaceGrotesk_600SemiBold",
+  title: "SpaceGrotesk_700Bold",
+};

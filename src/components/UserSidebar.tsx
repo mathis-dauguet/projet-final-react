@@ -2,7 +2,7 @@ import { Link, usePathname, type Href } from "expo-router";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Icon, type IconName } from "@/components/ui/Icon";
-import { COLORS, RADIUS } from "@/constants/theme";
+import { COLORS, FONTS, RADIUS } from "@/constants/theme";
 import { useAuth } from "@/hooks/useAuth";
 import { useFavorites } from "@/hooks/useFavorites";
 
@@ -83,8 +83,8 @@ const styles = StyleSheet.create({
     borderBottomColor: COLORS.border,
   },
   profile: { gap: 4, paddingHorizontal: 8 },
-  section: { color: COLORS.muted, fontSize: 12, textTransform: "uppercase", letterSpacing: 1 },
-  email: { color: COLORS.text, fontSize: 14, fontWeight: "600" },
+  section: { color: COLORS.muted, fontSize: 12, textTransform: "uppercase", letterSpacing: 1, fontFamily: FONTS.regular },
+  email: { color: COLORS.text, fontSize: 14, fontFamily: FONTS.semibold },
   nav: { gap: 4 },
   navCompact: { flexDirection: "row", gap: 8 },
   item: {
@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.sm,
   },
   itemActive: { backgroundColor: COLORS.surfaceAlt },
-  label: { color: COLORS.muted, fontSize: 14, fontWeight: "600" },
+  label: { color: COLORS.muted, fontSize: 14, fontFamily: FONTS.semibold },
   labelActive: { color: COLORS.text },
-  count: { color: COLORS.muted, fontSize: 12 },
+  count: { color: COLORS.muted, fontSize: 12, fontFamily: FONTS.regular },
 });

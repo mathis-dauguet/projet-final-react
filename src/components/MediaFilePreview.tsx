@@ -2,7 +2,7 @@ import { Image } from "expo-image";
 import { StyleSheet, Text, View } from "react-native";
 
 import { TYPE_LABELS } from "@/components/MediaCard";
-import { COLORS, RADIUS } from "@/constants/theme";
+import { COLORS, FONTS, RADIUS } from "@/constants/theme";
 import type { MediaType } from "@/models/media";
 
 function formatSize(bytes: number | null): string {
@@ -50,10 +50,10 @@ const styles = StyleSheet.create({
     borderColor: COLORS.border,
     borderRadius: RADIUS.md,
   },
-  caption: { color: COLORS.muted, fontSize: 12 },
+  caption: { color: COLORS.muted, fontSize: 12, fontFamily: FONTS.regular },
   image: { width: "100%", height: 240, borderRadius: RADIUS.sm },
   placeholder: { backgroundColor: COLORS.placeholder, alignItems: "center", justifyContent: "center" },
-  placeholderText: { color: COLORS.text, fontWeight: "700", fontSize: 18 },
-  name: { color: COLORS.text, fontWeight: "600" },
-  meta: { color: COLORS.muted, fontSize: 13 },
+  placeholderText: { color: COLORS.text, fontSize: 18, fontFamily: FONTS.bold },
+  name: { color: COLORS.text, fontFamily: FONTS.semibold },
+  meta: { color: COLORS.muted, fontSize: 13, fontFamily: FONTS.regular },
 });

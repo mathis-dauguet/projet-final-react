@@ -8,7 +8,7 @@ import { MediaCard } from "@/components/MediaCard";
 import { MediaFilters } from "@/components/MediaFilters";
 import { Pagination } from "@/components/Pagination";
 import { Button } from "@/components/ui/Button";
-import { COLORS, CONTENT_MAX_WIDTH } from "@/constants/theme";
+import { COLORS, CONTENT_MAX_WIDTH, FONTS } from "@/constants/theme";
 import { useColumns } from "@/hooks/useColumns";
 import { useCommunityMedias } from "@/hooks/useCommunityMedias";
 import { useMediaFilters } from "@/hooks/useMediaFilters";
@@ -174,11 +174,12 @@ const styles = StyleSheet.create({
   title: {
     color: COLORS.text,
     fontSize: 32,
-    fontWeight: "800",
+    fontFamily: FONTS.title,
   },
   subtitle: {
     color: COLORS.muted,
     fontSize: 15,
+    fontFamily: FONTS.regular,
   },
   resultsHeader: {
     flexDirection: "row",
@@ -191,11 +192,12 @@ const styles = StyleSheet.create({
   count: {
     color: COLORS.text,
     fontSize: 18,
-    fontWeight: "700",
+    fontFamily: FONTS.bold,
   },
   sort: {
     color: COLORS.muted,
     fontSize: 13,
+    fontFamily: FONTS.regular,
   },
   row: {
     flexDirection: "row",
@@ -220,11 +222,13 @@ const styles = StyleSheet.create({
   },
   error: {
     color: COLORS.danger,
+    fontFamily: FONTS.regular,
   },
   empty: {
     textAlign: "center",
     marginTop: 40,
     color: COLORS.muted,
+    fontFamily: FONTS.regular,
   },
   footer: {
     textAlign: "center",
@@ -233,5 +237,6 @@ const styles = StyleSheet.create({
     paddingVertical: 24,
     borderTopWidth: 1,
     borderTopColor: COLORS.border,
+    fontFamily: FONTS.regular,
   },
 });

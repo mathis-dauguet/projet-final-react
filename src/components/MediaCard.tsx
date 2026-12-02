@@ -7,7 +7,7 @@ import { FavoriteButton } from "@/components/FavoriteButton";
 import { FavoriteNoteButton } from "@/components/FavoriteNoteButton";
 import { MediaViewer } from "@/components/MediaViewer";
 import { Icon } from "@/components/ui/Icon";
-import { COLORS, RADIUS } from "@/constants/theme";
+import { COLORS, FONTS, RADIUS } from "@/constants/theme";
 import { useAuth } from "@/hooks/useAuth";
 import { TYPE_LABELS, type Media } from "@/models/media";
 
@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
   },
   placeholderText: {
     color: COLORS.text,
-    fontWeight: "600",
+    fontFamily: FONTS.semibold,
   },
   body: {
     flex: 1,
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     fontSize: 15,
     lineHeight: 20,
-    fontWeight: "600",
+    fontFamily: FONTS.semibold,
   },
   titleGrid: {
     minHeight: 40, // toujours 2 lignes réservées : cartes de même hauteur dans la grille
@@ -156,6 +156,7 @@ const styles = StyleSheet.create({
   credit: {
     color: COLORS.muted,
     fontSize: 13,
+    fontFamily: FONTS.regular,
   },
   authorLink: {
     color: COLORS.primary,
@@ -164,5 +165,6 @@ const styles = StyleSheet.create({
     color: COLORS.muted,
     fontSize: 12,
     opacity: 0.8,
+    fontFamily: FONTS.regular,
   },
 });

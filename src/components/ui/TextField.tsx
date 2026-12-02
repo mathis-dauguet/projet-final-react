@@ -1,5 +1,5 @@
 import { StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
-import { COLORS, RADIUS } from "@/constants/theme";
+import { COLORS, FONTS, RADIUS } from "@/constants/theme";
 
 interface Props extends TextInputProps {
   label: string;
@@ -17,7 +17,7 @@ export function TextField({ label, containerStyle, style, ...inputProps }: Props
 
 const styles = StyleSheet.create({
   container: { gap: 6 },
-  label: { color: COLORS.muted, fontSize: 12 },
+  label: { color: COLORS.muted, fontSize: 12, fontFamily: FONTS.regular },
   input: {
     backgroundColor: COLORS.surfaceAlt,
     borderWidth: 1,
@@ -27,5 +27,6 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     fontSize: 14,
     color: COLORS.text,
+    fontFamily: FONTS.regular,
   },
 });

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { COLORS, RADIUS } from "@/constants/theme";
+import { COLORS, FONTS, RADIUS } from "@/constants/theme";
 
 export function AuthCard({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
   return (
@@ -17,7 +17,7 @@ export function AuthCard({ title, subtitle, children }: { title: string; subtitl
 }
 
 export const authStyles = StyleSheet.create({
-  link: { color: COLORS.primary, fontSize: 14, textAlign: "center" },
+  link: { color: COLORS.primary, fontSize: 14, textAlign: "center", fontFamily: FONTS.regular },
 });
 
 const styles = StyleSheet.create({
@@ -39,6 +39,6 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.lg,
   },
   heading: { gap: 6 },
-  title: { color: COLORS.text, fontSize: 26, fontWeight: "800" },
-  subtitle: { color: COLORS.muted, fontSize: 14 },
+  title: { color: COLORS.text, fontSize: 26, fontFamily: FONTS.title },
+  subtitle: { color: COLORS.muted, fontSize: 14, fontFamily: FONTS.regular },
 });

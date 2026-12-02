@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { TYPE_LABELS } from "@/components/MediaCard";
 import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/TextField";
-import { COLORS, RADIUS } from "@/constants/theme";
+import { COLORS, FONTS, RADIUS } from "@/constants/theme";
 import type { SourceFilter, TypeFilter } from "@/hooks/useMediaFilters";
 import { MEDIA_TYPES } from "@/models/media";
 
@@ -105,6 +105,7 @@ const styles = StyleSheet.create({
   label: {
     color: COLORS.muted,
     fontSize: 12,
+    fontFamily: FONTS.regular,
   },
   chips: {
     flexDirection: "row",
@@ -126,10 +127,11 @@ const styles = StyleSheet.create({
   chipText: {
     color: COLORS.muted,
     fontSize: 14,
+    fontFamily: FONTS.regular,
   },
   chipTextActive: {
     color: COLORS.text,
-    fontWeight: "600",
+    fontFamily: FONTS.semibold,
   },
   reset: {
     paddingVertical: 9,

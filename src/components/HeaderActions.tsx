@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { AccountMenu } from "@/components/AccountMenu";
 import { Icon } from "@/components/ui/Icon";
-import { COLORS, RADIUS } from "@/constants/theme";
+import { COLORS, FONTS, RADIUS } from "@/constants/theme";
 import { useAuth } from "@/hooks/useAuth";
 
 export function HeaderActions() {
@@ -52,13 +52,13 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
   button: {
     color: COLORS.text,
-    fontWeight: "600",
     fontSize: 14,
     paddingVertical: 8,
     paddingHorizontal: 14,
     borderRadius: RADIUS.sm,
     borderWidth: 1,
     overflow: "hidden",
+    fontFamily: FONTS.semibold,
   },
   ghost: { borderColor: COLORS.border, color: COLORS.muted },
   primary: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
@@ -72,5 +72,5 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.accent,
   },
   publishHovered: { backgroundColor: "#e0341b" },
-  publishLabel: { color: COLORS.text, fontWeight: "600", fontSize: 14 },
+  publishLabel: { color: COLORS.text, fontSize: 14, fontFamily: FONTS.semibold },
 });

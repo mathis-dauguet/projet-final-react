@@ -1,7 +1,7 @@
 import { Image } from "expo-image";
 import { Link } from "expo-router";
 import { Pressable, StyleSheet, Text } from "react-native";
-import { COLORS } from "@/constants/theme";
+import { COLORS, FONTS } from "@/constants/theme";
 
 export function Logo() {
   return (
@@ -17,5 +17,5 @@ export function Logo() {
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 10 },
   logo: { width: 32, height: 32 },
-  name: { color: COLORS.text, fontSize: 17, fontWeight: "700" },
+  name: { color: COLORS.text, fontSize: 18, fontFamily: FONTS.title },
 });

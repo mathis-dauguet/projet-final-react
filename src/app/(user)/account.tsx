@@ -5,7 +5,7 @@ import { RolePicker } from "@/components/admin/RolePicker";
 import { Button } from "@/components/ui/Button";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { TextField } from "@/components/ui/TextField";
-import { COLORS, RADIUS } from "@/constants/theme";
+import { COLORS, FONTS, RADIUS } from "@/constants/theme";
 import { useAuth } from "@/hooks/useAuth";
 import { ROLE_LABELS, SIGN_UP_ROLES, type SignUpRole } from "@/models/user";
 import { authErrorMessage, signOut } from "@/services/auth-service";
@@ -151,12 +151,12 @@ const styles = StyleSheet.create({
     borderColor: COLORS.border,
     borderRadius: RADIUS.lg,
   },
-  title: { color: COLORS.text, fontSize: 26, fontWeight: "800" },
+  title: { color: COLORS.text, fontSize: 26, fontFamily: FONTS.title },
   info: { gap: 4 },
-  label: { fontSize: 13, color: COLORS.muted },
-  email: { fontSize: 17, fontWeight: "700", color: COLORS.text },
-  hint: { fontSize: 12, color: COLORS.muted },
-  error: { color: COLORS.danger },
-  success: { color: COLORS.text, fontWeight: "600" },
+  label: { fontSize: 13, color: COLORS.muted, fontFamily: FONTS.regular },
+  email: { fontSize: 17, color: COLORS.text, fontFamily: FONTS.bold },
+  hint: { fontSize: 12, color: COLORS.muted, fontFamily: FONTS.regular },
+  error: { color: COLORS.danger, fontFamily: FONTS.regular },
+  success: { color: COLORS.text, fontFamily: FONTS.semibold },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
 });

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { PasswordField } from "@/components/ui/PasswordField";
 import { TextField } from "@/components/ui/TextField";
 import { isPasswordValid, PASSWORD_RULES } from "@/constants/password-rules";
-import { COLORS } from "@/constants/theme";
+import { COLORS, FONTS } from "@/constants/theme";
 import type { Role, User } from "@/models/user";
 import { authErrorMessage } from "@/services/auth-service";
 import { hideMediasOfAuthor, restoreMediasOfAuthor } from "@/services/community-medias";
@@ -98,7 +98,7 @@ export function UserFormDialog({ user, roleLocked, onClose }: Props) {
 
 const styles = StyleSheet.create({
   readonly: { opacity: 0.6 },
-  hint: { color: COLORS.muted, fontSize: 12 },
-  error: { color: COLORS.danger },
+  hint: { color: COLORS.muted, fontSize: 12, fontFamily: FONTS.regular },
+  error: { color: COLORS.danger, fontFamily: FONTS.regular },
   actions: { flexDirection: "row", justifyContent: "flex-end", gap: 8, marginTop: 4 },
 });

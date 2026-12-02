@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { COLORS } from "@/constants/theme";
+import { COLORS, FONTS } from "@/constants/theme";
 import { useFavorites } from "@/hooks/useFavorites";
 import type { Media } from "@/models/media";
 
@@ -36,7 +36,7 @@ export function FavoriteButton({ media }: { media: Media }) {
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 6 },
-  star: { fontSize: 22 },
+  star: { fontSize: 22, fontFamily: FONTS.regular },
   pending: { opacity: 0.4 },
-  error: { color: COLORS.danger, fontSize: 12 },
+  error: { color: COLORS.danger, fontSize: 12, fontFamily: FONTS.regular },
 });
