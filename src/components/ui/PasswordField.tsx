@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
+import { Icon } from "@/components/ui/Icon";
 import { COLORS, RADIUS } from "@/constants/theme";
 
 interface Props extends Omit<TextInputProps, "secureTextEntry"> {
@@ -30,7 +31,7 @@ export function PasswordField({ label, rules, value = "", style, ...inputProps }
           accessibilityRole="button"
           accessibilityLabel={visible ? "Masquer le mot de passe" : "Afficher le mot de passe"}
         >
-          <Text style={styles.toggleIcon}>{visible ? "🙈" : "👁"}</Text>
+          <Icon name={visible ? "eyeOff" : "eye"} size={20} color={COLORS.muted} />
         </Pressable>
       </View>
       {rules && (
@@ -68,7 +69,6 @@ const styles = StyleSheet.create({
     color: COLORS.text,
   },
   toggle: { paddingHorizontal: 12, paddingVertical: 8 },
-  toggleIcon: { fontSize: 16 },
   rules: { gap: 2 },
   rule: { color: COLORS.muted, fontSize: 12 },
   ruleOk: { color: COLORS.text },
