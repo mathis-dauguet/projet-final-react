@@ -5,7 +5,7 @@ import { Dialog } from "@/components/admin/Dialog";
 import { FavoriteNote } from "@/components/FavoriteNote";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
-import { COLORS } from "@/constants/theme";
+import { COLORS, FONTS } from "@/constants/theme";
 import { useFavorites } from "@/hooks/useFavorites";
 import type { Media } from "@/models/media";
 
@@ -61,8 +61,8 @@ export function FavoriteNoteButton({ media }: { media: Media }) {
 }
 
 const styles = StyleSheet.create({
-  media: { color: COLORS.text, fontWeight: "600" },
+  media: { color: COLORS.text, fontFamily: FONTS.semibold },
   add: { gap: 6, alignItems: "flex-start" },
-  error: { color: COLORS.danger, fontSize: 13 },
+  error: { color: COLORS.danger, fontSize: 13, fontFamily: FONTS.regular },
   close: { alignSelf: "flex-end" },
 });

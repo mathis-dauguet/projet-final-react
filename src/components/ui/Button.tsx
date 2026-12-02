@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from "react-native";
-import { COLORS, RADIUS } from "@/constants/theme";
+import { COLORS, FONTS, RADIUS } from "@/constants/theme";
 
 // accent : action mise en avant (Publier), dans l'orange des favoris
 export type ButtonVariant = "primary" | "accent" | "secondary" | "danger" | "ghost";
@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
   danger: { backgroundColor: COLORS.danger },
   ghost: { backgroundColor: "transparent", borderColor: COLORS.border },
   dimmed: { opacity: 0.7 },
-  label: { color: COLORS.text, fontWeight: "600", fontSize: 14 },
+  label: { color: COLORS.text, fontSize: 14, fontFamily: FONTS.semibold },
   ghostLabel: { color: COLORS.muted },
 });
 

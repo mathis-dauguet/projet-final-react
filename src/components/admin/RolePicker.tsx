@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { COLORS, RADIUS } from "@/constants/theme";
+import { COLORS, FONTS, RADIUS } from "@/constants/theme";
 import { ROLE_LABELS, ROLES, type Role } from "@/models/user";
 
 interface Props {
@@ -37,7 +37,7 @@ export function RolePicker({ value, onChange, disabled, roles = ROLES }: Props) 
 
 const styles = StyleSheet.create({
   container: { gap: 6 },
-  label: { color: COLORS.muted, fontSize: 12 },
+  label: { color: COLORS.muted, fontSize: 12, fontFamily: FONTS.regular },
   row: { flexDirection: "row", gap: 8 },
   disabled: { opacity: 0.5 },
   option: {
@@ -50,6 +50,6 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.surfaceAlt,
   },
   optionActive: { borderColor: COLORS.primary, backgroundColor: COLORS.primary },
-  optionLabel: { color: COLORS.muted, fontWeight: "600", fontSize: 14 },
+  optionLabel: { color: COLORS.muted, fontSize: 14, fontFamily: FONTS.semibold },
   optionLabelActive: { color: COLORS.text },
 });

@@ -1,7 +1,7 @@
 import { router, type Href } from "expo-router";
 import { useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { Dimensions, Modal, Pressable, StyleSheet, Text, View } from "react-native";
-import { COLORS, RADIUS } from "@/constants/theme";
+import { COLORS, FONTS, RADIUS } from "@/constants/theme";
 import { useAuth } from "@/hooks/useAuth";
 import { useFavorites } from "@/hooks/useFavorites";
 import { ROLE_LABELS } from "@/models/user";
@@ -124,11 +124,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: COLORS.primary,
   },
-  avatarLabel: { color: COLORS.text, fontWeight: "700", fontSize: 15 },
-  caret: { color: COLORS.muted, fontSize: 11 },
+  avatarLabel: { color: COLORS.text, fontSize: 15, fontFamily: FONTS.bold },
+  caret: { color: COLORS.muted, fontSize: 11, fontFamily: FONTS.regular },
   identity: { paddingVertical: 8, paddingHorizontal: 14, gap: 2 },
-  identityName: { color: COLORS.text, fontWeight: "700", fontSize: 14 },
-  identityRole: { color: COLORS.muted, fontSize: 12 },
+  identityName: { color: COLORS.text, fontSize: 14, fontFamily: FONTS.bold },
+  identityRole: { color: COLORS.muted, fontSize: 12, fontFamily: FONTS.regular },
   menu: {
     position: "absolute",
     minWidth: 200,
@@ -150,17 +150,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
   },
   itemPressed: { backgroundColor: COLORS.surfaceAlt },
-  itemLabel: { flex: 1, color: COLORS.text, fontSize: 14 },
-  star: { color: COLORS.accent },
+  itemLabel: { flex: 1, color: COLORS.text, fontSize: 14, fontFamily: FONTS.regular },
+  star: { color: COLORS.accent, fontFamily: FONTS.regular },
   count: {
     color: COLORS.muted,
     fontSize: 12,
-    fontWeight: "600",
     backgroundColor: COLORS.surfaceAlt,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 10,
     overflow: "hidden",
+    fontFamily: FONTS.semibold,
   },
   divider: { height: 1, backgroundColor: COLORS.border, marginVertical: 6 },
   danger: { color: COLORS.danger },

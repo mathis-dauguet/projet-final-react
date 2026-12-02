@@ -2,7 +2,7 @@ import { useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 
 import { Button } from "@/components/ui/Button";
-import { COLORS, RADIUS } from "@/constants/theme";
+import { COLORS, FONTS, RADIUS } from "@/constants/theme";
 import { useFavorites } from "@/hooks/useFavorites";
 import type { Media } from "@/models/media";
 
@@ -57,7 +57,7 @@ export function FavoriteNote({ media, onSaved }: { media: Media; onSaved?: () =>
 
 const styles = StyleSheet.create({
   box: { gap: 8 },
-  label: { color: COLORS.muted, fontSize: 12 },
+  label: { color: COLORS.muted, fontSize: 12, fontFamily: FONTS.regular },
   input: {
     minHeight: 72,
     backgroundColor: COLORS.surfaceAlt,
@@ -68,7 +68,8 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: COLORS.text,
     textAlignVertical: "top",
+    fontFamily: FONTS.regular,
   },
   footer: { flexDirection: "row", alignItems: "center", gap: 12 },
-  hint: { fontSize: 13, color: COLORS.muted },
+  hint: { fontSize: 13, color: COLORS.muted, fontFamily: FONTS.regular },
 });

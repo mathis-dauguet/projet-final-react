@@ -1,15 +1,39 @@
+// Import graisse par graisse : seules ces 5 polices sont embarquées dans le build (pas toutes les graisses du paquet)
+import { Inter_400Regular } from "@expo-google-fonts/inter/400Regular";
+import { Inter_600SemiBold } from "@expo-google-fonts/inter/600SemiBold";
+import { Inter_700Bold } from "@expo-google-fonts/inter/700Bold";
+import { SpaceGrotesk_600SemiBold } from "@expo-google-fonts/space-grotesk/600SemiBold";
+import { SpaceGrotesk_700Bold } from "@expo-google-fonts/space-grotesk/700Bold";
+import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import Head from "expo-router/head";
 import { StatusBar } from "expo-status-bar";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { HeaderActions } from "@/components/HeaderActions";
 import { Logo } from "@/components/Logo";
-import { COLORS } from "@/constants/theme";
+import { COLORS, FONTS } from "@/constants/theme";
 import { AuthProvider } from "@/context/AuthContext";
 import { FavoritesProvider } from "@/context/FavoritesContext";
 import { useAuth } from "@/hooks/useAuth";
 
 export default function RootLayout() {
+  // Polices de l'app (voir FONTS dans le thème). En cas d'échec de chargement, l'app s'affiche avec la police système.
+  const [fontsLoaded, fontsError] = useFonts({
+    Inter_400Regular,
+    Inter_600SemiBold,
+    Inter_700Bold,
+    SpaceGrotesk_600SemiBold,
+    SpaceGrotesk_700Bold,
+  });
+
+  if (!fontsLoaded && !fontsError) {
+    return (
+      <View style={styles.loading}>
+        <ActivityIndicator size="large" color={COLORS.primary} />
+      </View>
+    );
+  }
+
   return (
     <AuthProvider>
       <FavoritesProvider>
@@ -50,7 +74,7 @@ function RootStack() {
         title: "Cosmos Gallery",
         headerStyle: { backgroundColor: COLORS.surface },
         headerTintColor: COLORS.text,
-        headerTitleStyle: { fontWeight: "700" },
+        headerTitleStyle: { fontFamily: FONTS.title },
         headerShadowVisible: false,
         headerBackVisible: false,
         headerLeft: () => null,

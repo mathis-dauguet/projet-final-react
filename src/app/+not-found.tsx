@@ -5,7 +5,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { HeaderActions } from "@/components/HeaderActions";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/Button";
-import { COLORS } from "@/constants/theme";
+import { COLORS, FONTS } from "@/constants/theme";
 
 export default function NotFound() {
   const goBack = () => (router.canGoBack() ? router.back() : router.replace("/"));
@@ -52,22 +52,23 @@ const styles = StyleSheet.create({
   code: {
     color: COLORS.accent,
     fontSize: 140,
-    fontWeight: "800",
     letterSpacing: 4,
     lineHeight: 160,
+    fontFamily: FONTS.title,
   },
   title: {
     color: COLORS.text,
     fontSize: 28,
-    fontWeight: "700",
     textAlign: "center",
     marginTop: 8,
+    fontFamily: FONTS.title,
   },
   subtitle: {
     color: COLORS.muted,
     fontSize: 15,
     textAlign: "center",
     marginTop: 12,
+    fontFamily: FONTS.regular,
   },
   actions: {
     flexDirection: "row",

@@ -1,7 +1,7 @@
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { Button } from "@/components/ui/Button";
-import { COLORS, RADIUS } from "@/constants/theme";
+import { COLORS, FONTS, RADIUS } from "@/constants/theme";
 
 interface Props {
   visible: boolean;
@@ -52,8 +52,8 @@ const styles = StyleSheet.create({
     borderColor: COLORS.border,
     borderRadius: RADIUS.lg,
   },
-  title: { color: COLORS.text, fontSize: 20, fontWeight: "800" },
-  message: { color: COLORS.muted, fontSize: 14, lineHeight: 20 },
-  error: { color: COLORS.danger },
+  title: { color: COLORS.text, fontSize: 20, fontFamily: FONTS.title },
+  message: { color: COLORS.muted, fontSize: 14, lineHeight: 20, fontFamily: FONTS.regular },
+  error: { color: COLORS.danger, fontFamily: FONTS.regular },
   actions: { flexDirection: "row", justifyContent: "flex-end", gap: 12 },
 });
