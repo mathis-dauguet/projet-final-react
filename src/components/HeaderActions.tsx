@@ -1,6 +1,8 @@
 import { Link } from "expo-router";
-import { StyleSheet, View } from "react-native";
+import { useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { AccountMenu } from "@/components/AccountMenu";
+import { Icon } from "@/components/ui/Icon";
 import { COLORS, RADIUS } from "@/constants/theme";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -10,11 +12,7 @@ export function HeaderActions() {
   if (user) {
     return (
       <View style={styles.row}>
-        {user.role === "photographer" && (
-          <Link href="/medias/new" style={[styles.button, styles.primary]}>
-            ＋ Publier
-          </Link>
-        )}
+        {user.role === "photographer" && <PublishLink />}
         <AccountMenu />
       </View>
     );
@@ -32,6 +30,24 @@ export function HeaderActions() {
   );
 }
 
+// Bouton « Publier » des photographes, dans l'orange de l'étoile des favoris
+function PublishLink() {
+  const [hovered, setHovered] = useState(false);
+  return (
+    <Link href="/medias/new" asChild>
+      <Pressable
+        onHoverIn={() => setHovered(true)}
+        onHoverOut={() => setHovered(false)}
+        style={StyleSheet.flatten([styles.publish, hovered && styles.publishHovered])}
+        accessibilityLabel="Publier un média"
+      >
+        <Icon name="add" size={18} color={COLORS.text} />
+        <Text style={styles.publishLabel}>Publier</Text>
+      </Pressable>
+    </Link>
+  );
+}
+
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
   button: {
@@ -46,4 +62,15 @@ const styles = StyleSheet.create({
   },
   ghost: { borderColor: COLORS.border, color: COLORS.muted },
   primary: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
+  publish: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: RADIUS.sm,
+    backgroundColor: COLORS.accent,
+  },
+  publishHovered: { backgroundColor: "#e0341b" },
+  publishLabel: { color: COLORS.text, fontWeight: "600", fontSize: 14 },
 });

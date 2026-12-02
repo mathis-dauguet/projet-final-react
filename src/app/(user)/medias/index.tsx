@@ -71,7 +71,7 @@ export default function MyMediasScreen() {
                   onPress={() => router.push({ pathname: "/photographers/[id]", params: { id: user.uid } })}
                 />
               )}
-              <Button label="Publier un média" onPress={() => router.push("/medias/new")} />
+              <Button label="Publier un média" variant="accent" onPress={() => router.push("/medias/new")} />
             </View>
           </View>
         }

@@ -95,6 +95,7 @@ export default function NewMediaScreen() {
 
         <Button
           label="Publier"
+          variant="accent"
           onPress={publish}
           loading={publishing}
           disabled={!file || name.trim().length === 0}
