@@ -9,12 +9,10 @@ import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { COLORS, CONTENT_MAX_WIDTH, RADIUS } from "@/constants/theme";
 import { useAuth } from "@/hooks/useAuth";
 import { useMyMedias } from "@/hooks/useMyMedias";
-import { useUserRole } from "@/hooks/useUserRole";
 import type { Media } from "@/models/media";
 
 export default function MyMediasScreen() {
   const { user } = useAuth();
-  const { role, loading: roleLoading } = useUserRole();
   const { medias, loading, error, hasMore, loadingMore, loadMore, remove } = useMyMedias();
   const [toDelete, setToDelete] = useState<Media | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -39,11 +37,7 @@ export default function MyMediasScreen() {
     }
   };
 
-  if (roleLoading) {
-    return <ActivityIndicator style={styles.loader} size="large" color={COLORS.primary} />;
-  }
-
-  if (role !== "photographer") {
+  if (user?.role !== "photographer") {
     return (
       <View style={styles.container}>
         <View style={styles.list}>

@@ -9,7 +9,6 @@ import { TextField } from "@/components/ui/TextField";
 import { MEDIA_NAME_MAX } from "@/constants/media-rules";
 import { COLORS, RADIUS } from "@/constants/theme";
 import { useAuth } from "@/hooks/useAuth";
-import { useUserRole } from "@/hooks/useUserRole";
 import type { Media } from "@/models/media";
 import { getMedia, normalizeMediaName, updateMedia } from "@/services/community-medias";
 import { pickAudio, pickImageOrVideo, replaceMediaFile, type PickedFile } from "@/services/media-upload";
@@ -25,8 +24,7 @@ function goBack() {
 
 export default function EditMediaScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { user } = useAuth();
-  const { role, loading: roleLoading } = useUserRole();
+  const { user, isAdmin } = useAuth();
   const [loaded, setLoaded] = useState<{ id: string; media: Media | null; error: string | null } | null>(null);
   const [name, setName] = useState("");
   const [file, setFile] = useState<PickedFile | null>(null);
@@ -76,11 +74,11 @@ export default function EditMediaScreen() {
     }
   };
 
-  if (roleLoading || loaded?.id !== id) {
+  if (loaded?.id !== id) {
     return <ActivityIndicator style={styles.loader} size="large" color={COLORS.primary} />;
   }
 
-  const canEdit = media !== null && (media.author_id === user?.uid || role === "admin");
+  const canEdit = media !== null && (media.author_id === user?.uid || isAdmin);
   const blocked = loaded.error
     ? loaded.error
     : !media

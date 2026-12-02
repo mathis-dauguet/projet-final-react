@@ -1,14 +1,14 @@
 import { router } from "expo-router";
 import Head from "expo-router/head";
 import { useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { MediaFilePreview } from "@/components/MediaFilePreview";
 import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/TextField";
 import { MEDIA_NAME_MAX } from "@/constants/media-rules";
 import { COLORS, RADIUS } from "@/constants/theme";
-import { useUserRole } from "@/hooks/useUserRole";
+import { useAuth } from "@/hooks/useAuth";
 import { pickAudio, pickImageOrVideo, publishMedia, type PickedFile } from "@/services/media-upload";
 
 function errorMessage(error: unknown): string {
@@ -16,7 +16,7 @@ function errorMessage(error: unknown): string {
 }
 
 export default function NewMediaScreen() {
-  const { role, loading: roleLoading } = useUserRole();
+  const { user } = useAuth();
   const [name, setName] = useState("");
   const [file, setFile] = useState<PickedFile | null>(null);
   const [publishing, setPublishing] = useState(false);
@@ -45,11 +45,7 @@ export default function NewMediaScreen() {
     }
   };
 
-  if (roleLoading) {
-    return <ActivityIndicator style={styles.loader} size="large" color={COLORS.primary} />;
-  }
-
-  if (role !== "photographer") {
+  if (user?.role !== "photographer") {
     return (
       <View style={styles.container}>
         <View style={styles.card}>
@@ -110,7 +106,6 @@ export default function NewMediaScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.background },
   content: { padding: 16, paddingTop: 32 },
-  loader: { marginTop: 48 },
   card: {
     width: "100%",
     maxWidth: 640,

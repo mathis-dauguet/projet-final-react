@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { COLORS, CONTENT_MAX_WIDTH, RADIUS } from "@/constants/theme";
 import { useCommunityMedias } from "@/hooks/useCommunityMedias";
-import { useUserRole } from "@/hooks/useUserRole";
+import { useAuth } from "@/hooks/useAuth";
 import type { Media } from "@/models/media";
 
 const DATE_FORMAT = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric" });
@@ -17,8 +17,8 @@ type Action = { kind: "delete" | "restore"; media: Media };
 
 // Gestion admin : tous les médias de la communauté, y compris supprimés
 export default function AdminMediasScreen() {
-  const { role, loading: roleLoading } = useUserRole();
-  const filters = useMemo(() => (role === "admin" ? { includeDeleted: true } : null), [role]);
+  const { isAdmin } = useAuth();
+  const filters = useMemo(() => (isAdmin ? { includeDeleted: true } : null), [isAdmin]);
   const { medias, loading, error, hasMore, loadingMore, loadMore, remove, restore } = useCommunityMedias(filters);
   const [action, setAction] = useState<Action | null>(null);
   const [running, setRunning] = useState(false);
@@ -44,11 +44,7 @@ export default function AdminMediasScreen() {
     }
   };
 
-  if (roleLoading) {
-    return <ActivityIndicator style={styles.loader} size="large" color={COLORS.primary} />;
-  }
-
-  if (role !== "admin") {
+  if (!isAdmin) {
     return (
       <View style={styles.container}>
         <View style={styles.list}>
