@@ -15,7 +15,8 @@ const DATE_FORMAT = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "s
 
 type Action = { kind: "delete" | "restore"; media: Media };
 
-// Gestion admin : tous les médias de la communauté, y compris supprimés
+// Gestion admin : tous les médias de la communauté, y compris supprimés.
+// Accès réservé aux admins : le garde est dans le layout racine (Stack.Protected).
 export default function AdminMediasScreen() {
   const { isAdmin } = useAuth();
   const filters = useMemo(() => (isAdmin ? { includeDeleted: true } : null), [isAdmin]);
@@ -43,17 +44,6 @@ export default function AdminMediasScreen() {
       setRunning(false);
     }
   };
-
-  if (!isAdmin) {
-    return (
-      <View style={styles.container}>
-        <View style={styles.list}>
-          <Text style={styles.title}>Gestion des médias</Text>
-          <Text style={styles.subtitle}>Cette page est réservée aux administrateurs.</Text>
-        </View>
-      </View>
-    );
-  }
 
   const deleting = action?.kind === "delete";
 
