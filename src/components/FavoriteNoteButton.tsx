@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Dialog } from "@/components/admin/Dialog";
 import { FavoriteNote } from "@/components/FavoriteNote";
 import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
 import { COLORS } from "@/constants/theme";
 import { useFavorites } from "@/hooks/useFavorites";
 import type { Media } from "@/models/media";
@@ -32,7 +33,7 @@ export function FavoriteNoteButton({ media }: { media: Media }) {
         accessibilityRole="button"
         accessibilityLabel={hasNote ? "Modifier ma note" : "Ajouter une note"}
       >
-        <Text style={[styles.icon, hasNote && styles.iconActive]}>✎</Text>
+        <Icon name="note" size={22} color={hasNote ? COLORS.accent : COLORS.muted} />
       </Pressable>
 
       {open && (
@@ -51,7 +52,7 @@ export function FavoriteNoteButton({ media }: { media: Media }) {
               {error !== "" && <Text style={styles.error}>{error}</Text>}
             </View>
           )}
-          <FavoriteNote media={media} />
+          <FavoriteNote media={media} onSaved={() => setOpen(false)} />
           <Button label="Fermer" variant="ghost" onPress={() => setOpen(false)} style={styles.close} />
         </Dialog>
       )}
@@ -60,8 +61,6 @@ export function FavoriteNoteButton({ media }: { media: Media }) {
 }
 
 const styles = StyleSheet.create({
-  icon: { fontSize: 20, color: COLORS.muted },
-  iconActive: { color: COLORS.accent },
   media: { color: COLORS.text, fontWeight: "600" },
   add: { gap: 6, alignItems: "flex-start" },
   error: { color: COLORS.danger, fontSize: 13 },

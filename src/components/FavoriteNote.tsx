@@ -6,7 +6,8 @@ import { COLORS, RADIUS } from "@/constants/theme";
 import { useFavorites } from "@/hooks/useFavorites";
 import type { Media } from "@/models/media";
 
-export function FavoriteNote({ media }: { media: Media }) {
+// onSaved : appelé après un enregistrement réussi (ex. pour fermer la modale)
+export function FavoriteNote({ media, onSaved }: { media: Media; onSaved?: () => void }) {
   const { isFavorite, noteOf, updateNote } = useFavorites();
   const [draft, setDraft] = useState<string | null>(null);
   const note = draft ?? noteOf(media);
@@ -23,6 +24,7 @@ export function FavoriteNote({ media }: { media: Media }) {
       await updateNote(media, note.trim());
       setDraft(null);
       setMessage("Note enregistrée");
+      onSaved?.();
     } catch (e) {
       setMessage(e instanceof Error && e.message ? `Échec : ${e.message}` : "Échec de l'enregistrement");
     } finally {
