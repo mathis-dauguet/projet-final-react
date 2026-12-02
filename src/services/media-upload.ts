@@ -142,6 +142,14 @@ async function uploadFile(mediaId: string, file: PickedFile, thumbnail: PickedFi
   if (!response.ok) {
     throw new Error(body?.error ?? `Erreur pendant l'envoi (${response.status}).`);
   }
+  // Réponse sans JSON : l'adresse ne pointe pas vers le serveur d'envoi (ex. EXPO_PUBLIC_API_URL absente, requête reçue par Metro)
+  if (!body?.path) {
+    throw new Error(
+      __DEV__
+        ? "Le serveur d'envoi ne répond pas : vérifiez EXPO_PUBLIC_API_URL dans .env.local et que npm run api est lancé."
+        : "Le serveur d'envoi ne répond pas. Réessayez plus tard.",
+    );
+  }
   return body as UploadResult;
 }
 
