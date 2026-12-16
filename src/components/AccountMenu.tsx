@@ -19,7 +19,7 @@ function initial(name: string, email: string): string {
 
 export function AccountMenu() {
   const { user, isAdmin } = useAuth();
-  const { favorites } = useFavorites();
+  const { favorites, canFavorite } = useFavorites();
   const buttonRef = useRef<ComponentRef<typeof Pressable>>(null);
   const [anchor, setAnchor] = useState<Anchor | null>(null);
 
@@ -62,11 +62,13 @@ export function AccountMenu() {
               <Text style={styles.identityRole}>{user ? ROLE_LABELS[user.role] : ""}</Text>
             </View>
             <View style={styles.divider} />
-            <MenuItem onPress={() => go("/favoris")}>
-              <Text style={styles.star}>★ </Text>
-              <Text style={styles.itemLabel}>Mes favoris</Text>
-              <Text style={styles.count}>{favorites.length}</Text>
-            </MenuItem>
+            {canFavorite && (
+              <MenuItem onPress={() => go("/favoris")}>
+                <Text style={styles.star}>★ </Text>
+                <Text style={styles.itemLabel}>Mes favoris</Text>
+                <Text style={styles.count}>{favorites.length}</Text>
+              </MenuItem>
+            )}
             <MenuItem onPress={() => go("/account")}>
               <Text style={styles.itemLabel}>Mon compte</Text>
             </MenuItem>

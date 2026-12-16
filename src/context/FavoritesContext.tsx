@@ -7,6 +7,7 @@ import type { Media } from "@/models/media";
 import { addFavorite, removeFavorite, updateFavoriteNote } from "@/services/favorites-service";
 
 export type FavoritesContextValue = {
+  canFavorite: boolean;
   favorites: Favorite[];
   loading: boolean;
   error: string | null;
@@ -31,8 +32,10 @@ function uniqueByMedia(list: Favorite[]): Favorite[] {
 
 export function FavoritesProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
-  const state = useRealtimeFavorites(user ? user.uid : null);
-  const all = user && state.status === "success" ? state.favorites : [];
+  // RG-MED-50 : les favoris sont réservés aux rôles user et photographer (aussi vérifié dans firestore.rules)
+  const canFavorite = user !== null && user.role !== "admin";
+  const state = useRealtimeFavorites(canFavorite ? user.uid : null);
+  const all = canFavorite && state.status === "success" ? state.favorites : [];
   const favorites = uniqueByMedia(all);
 
   const pendingRef = useRef(new Set<string>());
@@ -50,6 +53,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
 
   const toggleFavorite = async (media: Media) => {
     if (!user) throw new Error("Connectez-vous pour gérer vos favoris");
+    if (!canFavorite) throw new Error("Les administrateurs n'ont pas de favoris");
     const key = mediaKey(media);
     if (pendingRef.current.has(key)) return;
 
@@ -65,6 +69,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
 
   const updateNote = async (media: Media, note: string) => {
     if (!user) throw new Error("Connectez-vous pour annoter vos favoris");
+    if (!canFavorite) throw new Error("Les administrateurs n'ont pas de favoris");
     const favorite = find(media);
     if (!favorite) throw new Error("Ce média n'est plus dans vos favoris");
     await updateFavoriteNote(user.uid, favorite.id, note);
@@ -73,9 +78,10 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
   return (
     <FavoritesContext.Provider
       value={{
+        canFavorite,
         favorites,
-        loading: user !== null && state.status === "loading",
-        error: user && state.status === "error" ? state.message : null,
+        loading: canFavorite && state.status === "loading",
+        error: canFavorite && state.status === "error" ? state.message : null,
         isFavorite,
         isPending,
         noteOf,

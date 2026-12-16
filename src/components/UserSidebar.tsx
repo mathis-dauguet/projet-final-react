@@ -10,13 +10,15 @@ type Item = { href: Href; path: string; icon: IconName; label: string; count?: n
 
 export function UserSidebar({ compact }: { compact: boolean }) {
   const { user, isAdmin } = useAuth();
-  const { favorites } = useFavorites();
+  const { favorites, canFavorite } = useFavorites();
   const pathname = usePathname();
 
   const items: Item[] = [
     { href: "/account", path: "/account", icon: "account", label: "Mon compte" },
-    { href: "/favoris", path: "/favoris", icon: "favorites", label: "Mes favoris", count: favorites.length },
   ];
+  if (canFavorite) {
+    items.push({ href: "/favoris", path: "/favoris", icon: "favorites", label: "Mes favoris", count: favorites.length });
+  }
   if (isAdmin) {
     items.push(
       { href: "/admin/users", path: "/admin/users", icon: "users", label: "Utilisateurs" },
