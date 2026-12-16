@@ -8,7 +8,7 @@ import { FavoriteNoteButton } from "@/components/FavoriteNoteButton";
 import { MediaViewer } from "@/components/MediaViewer";
 import { Icon } from "@/components/ui/Icon";
 import { COLORS, FONTS, RADIUS } from "@/constants/theme";
-import { useAuth } from "@/hooks/useAuth";
+import { useFavorites } from "@/hooks/useFavorites";
 import { TYPE_LABELS, type Media } from "@/models/media";
 
 // Réexporté ici pour les écrans qui l'importaient depuis MediaCard
@@ -22,7 +22,7 @@ interface Props {
 }
 
 export function MediaCard({ media, variant }: Props) {
-  const { user } = useAuth();
+  const { canFavorite } = useFavorites();
   const isList = variant === "list";
   const thumbnailStyle = isList ? styles.thumbnailList : styles.thumbnailGrid;
   const [viewerOpen, setViewerOpen] = useState(false);
@@ -52,7 +52,7 @@ export function MediaCard({ media, variant }: Props) {
           <Text style={[styles.title, !isList && styles.titleGrid]} numberOfLines={2}>
             {media.name}
           </Text>
-          {user && (
+          {canFavorite && (
             <View style={styles.actions}>
               <FavoriteNoteButton media={media} />
               <FavoriteButton media={media} />

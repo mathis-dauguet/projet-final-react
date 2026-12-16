@@ -9,8 +9,19 @@ import { mediaKey } from "@/models/favorite";
 import { groupMediasByType } from "@/models/media";
 
 export default function Favoris() {
-  const { favorites, loading, error } = useFavorites();
+  const { favorites, loading, error, canFavorite } = useFavorites();
   const sections = groupMediasByType(favorites.map((favorite) => favorite.media));
+
+  if (!canFavorite) {
+    return (
+      <View style={styles.container}>
+        <View style={styles.list}>
+          <Text style={styles.title}>Mes favoris</Text>
+          <Text style={styles.subtitle}>Les comptes administrateurs n&apos;ont pas de favoris.</Text>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
